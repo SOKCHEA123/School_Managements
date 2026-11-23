@@ -184,8 +184,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/student-services/transfers/{id}',   [OperationsController::class, 'destroyTransfer']);
         Route::get('/student-services/disciplines',         [OperationsController::class, 'disciplines']);
         Route::post('/student-services/discipline',         [OperationsController::class, 'storeDiscipline']);
+        Route::post('/student-services/disciplines',        [OperationsController::class, 'storeDiscipline']);
         Route::put('/student-services/discipline/{id}',     [OperationsController::class, 'updateDiscipline']);
+        Route::put('/student-services/disciplines/{id}',    [OperationsController::class, 'updateDiscipline']);
         Route::delete('/student-services/discipline/{id}',  [OperationsController::class, 'destroyDiscipline']);
+        Route::delete('/student-services/disciplines/{id}', [OperationsController::class, 'destroyDiscipline']);
         Route::get('/student-services/certificates',        [OperationsController::class, 'certificates']);
         Route::post('/student-services/certificates',       [OperationsController::class, 'storeCertificate']);
         Route::put('/student-services/certificates/{id}',   [OperationsController::class, 'updateCertificate']);
