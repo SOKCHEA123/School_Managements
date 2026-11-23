@@ -1,6 +1,8 @@
 {
   "admin_portal": "ផតថលអ្នកគ្រប់គ្រង",
   "school_name": "វិទ្យាល័យ ហ៊ុន សែន ស្នួល",
+  "school_management_system": "ប្រព័ន្ធគ្រប់គ្រងសាលា",
+  "developed_by": "អភិវឌ្ឍន៍ដោយ",
   "email_or_username": "អ៊ីមែល ឬ ឈ្មោះអ្នកប្រើប្រាស់",
   "password": "លេខសម្ងាត់",
   "login_btn": "ចូលប្រព័ន្ធ ",
@@ -22,5 +24,135 @@
   "already_have_account": "មានគណនីរួចហើយ?",
   "password_min_length": "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៦ តួអក្សរ",
   "password_mismatch": "ពាក្យសម្ងាត់បញ្ជាក់មិនត្រូវគ្នាទេ",
-  "registration_failed": "ការចុះឈ្មោះបានបរាជ័យ"
+  "registration_failed": "ការចុះឈ្មោះបានបរាជ័យ",
+
+  "sidebar": {
+    "dashboard": "ផ្ទាំងគ្រប់គ្រង",
+    "students": {
+      "title": "ការគ្រប់គ្រងសិស្ស",
+      "all": "បញ្ជីសិស្សទាំងអស់",
+      "promotion": "ការឡើងថ្នាក់",
+      "transfer": "ការផ្ទេរការសិក្សា",
+      "discipline": "វិន័យ & ការព្រមាន",
+      "certificates": "លិខិតបញ្ជាក់ការសិក្សា",
+      "documents": "សំណុំឯកសារសិស្ស"
+    },
+    "teachers": {
+      "title": "ការគ្រប់គ្រងគ្រូ",
+      "list": "បញ្ជីគ្រូបង្រៀន",
+      "attendance": "វត្តមានគ្រូបង្រៀន",
+      "timetable": "កាលវិភាគគ្រូបង្រៀន"
+    },
+    "parents": {
+      "title": "អាណាព្យាបាល",
+      "list": "បញ្ជីអាណាព្យាបាល",
+      "communication": "ទំនាក់ទំនងអាណាព្យាបាល"
+    },
+    "academic": {
+      "title": "រចនាសម្ព័ន្ធសិក្សា",
+      "classrooms": "បន្ទប់រៀន",
+      "subjects": "មុខវិជ្ជា",
+      "academic_years": "ឆ្នាំសិក្សា",
+      "sections": "វេន & បន្ទប់",
+      "general": "ថ្នាក់រៀនទូទៅ",
+      "diploma": "ថ្នាក់ប្រឡងឌីប្លូម",
+      "science": "ផ្នែកវិទ្យាសាស្ត្រ",
+      "social": "ផ្នែកសង្គម"
+    },
+    "attendance": {
+      "title": "ការគ្រប់គ្រងវត្តមាន",
+      "student": "វត្តមានសិស្ស",
+      "teacher": "វត្តមានគ្រូ",
+      "daily": "វត្តមានប្រចាំថ្ងៃ",
+      "monthly": "វត្តមានប្រចាំខែ",
+      "absent_late": "អវត្តមាន / យឺត / ច្បាប់"
+    },
+    "timetables": {
+      "title": "កាលវិភាគសិក្សា",
+      "structure": "រចនាសម្ព័ន្ធម៉ោងរៀន",
+      "class": "កាលវិភាគតាមថ្នាក់",
+      "teacher": "កាលវិភាគគ្រូបង្រៀន",
+      "room": "កាលវិភាគបន្ទប់",
+      "exam": "កាលវិភាគប្រឡង",
+      "print": "បោះពុម្ពកាលវិភាគ"
+    },
+    "exams": {
+      "title": "ការប្រឡង & ពិន្ទុ",
+      "manage": "គ្រប់គ្រងសម័យប្រឡង",
+      "schedule": "កាលវិភាគប្រឡង",
+      "enter_scores": "បញ្ចូលពិន្ទុសិស្ស",
+      "calculation": "គណនាពិន្ទុ & និទ្ទេស",
+      "ranking": "ចំណាត់ថ្នាក់សិស្ស",
+      "report_cards": "ព្រឹត្តិបត្រពិន្ទុ"
+    },
+    "finance": {
+      "title": "ហិរញ្ញវត្ថុ",
+      "fees": "កម្រៃសិក្សា",
+      "payments": "កំណត់ត្រាបង់ប្រាក់",
+      "expenses": "ចំណាយ",
+      "income": "ចំណូល",
+      "reports": "របាយការណ៍ហិរញ្ញវត្ថុ"
+    },
+    "library": {
+      "title": "បណ្ណាល័យ",
+      "books": "បញ្ជីសៀវភៅ",
+      "borrow": "ខ្ចីសៀវភៅ",
+      "return": "សងសៀវភៅ",
+      "overdue": "សៀវភៅហួសកំណត់"
+    },
+    "communication": {
+      "title": "ទំនាក់ទំនង & ដំណឹង",
+      "announcements": "សេចក្តីប្រកាស",
+      "notifications": "ការជូនដំណឹង",
+      "events": "ព្រឹត្តិការណ៍សាលា",
+      "calendar": "ប្រតិទិនសកម្មភាព"
+    },
+    "reports": {
+      "title": "របាយការណ៍ & វិភាគ",
+      "students": "របាយការណ៍សិស្ស",
+      "teachers": "របាយការណ៍គ្រូ",
+      "attendance": "របាយការណ៍វត្តមាន",
+      "exams": "របាយការណ៍ប្រឡង",
+      "finance": "របាយការណ៍ហិរញ្ញវត្ថុ",
+      "export": "នាំចេញ PDF / Excel"
+    },
+    "security": {
+      "title": "អ្នកប្រើប្រាស់ & សុវត្ថិភាព",
+      "users": "អ្នកប្រើប្រាស់",
+      "roles": "តួនាទី",
+      "permissions": "សិទ្ធិអនុញ្ញាត",
+      "history": "ប្រវត្តិចូលប្រើ",
+      "logs": "កំណត់ត្រាសកម្មភាព"
+    },
+    "settings": {
+      "title": "ការកំណត់ប្រព័ន្ធ",
+      "info": "ព័ត៌មានវិទ្យាល័យ",
+      "branding": "Logo & ស្លាកសញ្ញា",
+      "language": "ភាសា ខ្មែរ / English",
+      "academic": "ការកំណត់កម្រិត",
+      "backup": "បម្រុងទុក Database",
+      "profile": "គណនី Profile"
+    }
+  },
+
+  "navbar": {
+    "open_menu": "បើក Menu",
+    "search_placeholder": "ស្វែងរកសិស្ស, គ្រូ, ឯកសារ... (Ctrl + K)",
+    "search_input_placeholder": "ស្វែងរកសិស្ស, គ្រូ, ថ្នាក់រៀន...",
+    "quick_links": "ស្វែងរករហ័ស",
+    "q_students": "សិស្ស",
+    "q_teachers": "គ្រូបង្រៀន",
+    "q_timetable": "កាលវិភាគ",
+    "q_exams": "ពិន្ទុប្រឡង",
+    "close": "បិទ",
+    "search": "ស្វែងរក",
+    "help": "ជំនួយ",
+    "notifications": "ការជូនដំណឹង",
+    "personal_info": "ព័ត៌មានផ្ទាល់ខ្លួន",
+    "change_password": "ផ្លាស់ប្តូរពាក្យសម្ងាត់",
+    "logout": "ចាកចេញ",
+    "role_admin": "អ្នកគ្រប់គ្រង",
+    "role_teacher": "គ្រូបង្រៀន",
+    "role_student": "សិស្ស"
+  }
 }

@@ -1,5 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import './translate/i18n'; // 🔥 Import ការកំណត់ i18n
+
 import Login from './pages/auth/login/Login';
 import Register from './pages/auth/register/Register';
 import Dashboard from './pages/dashboard/Dashboard';

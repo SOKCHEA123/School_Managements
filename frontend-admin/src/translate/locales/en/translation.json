@@ -1,6 +1,8 @@
 {
   "admin_portal": "Admin Portal",
   "school_name": "Hun Sen Snoul High School",
+  "school_management_system": "School Management System",
+  "developed_by": "Developed by",
   "email_or_username": "Email or Username",
   "password": "Password",
   "login_btn": "Login",
@@ -22,5 +24,135 @@
   "already_have_account": "Already have an account?",
   "password_min_length": "Password must be at least 6 characters",
   "password_mismatch": "Passwords do not match",
-  "registration_failed": "Registration failed"
+  "registration_failed": "Registration failed",
+
+  "sidebar": {
+    "dashboard": "Dashboard",
+    "students": {
+      "title": "Student Management",
+      "all": "All Students",
+      "promotion": "Promotion",
+      "transfer": "Study Transfer",
+      "discipline": "Discipline & Warning",
+      "certificates": "Study Certificates",
+      "documents": "Student Documents"
+    },
+    "teachers": {
+      "title": "Teacher Management",
+      "list": "Teacher List",
+      "attendance": "Teacher Attendance",
+      "timetable": "Teacher Timetable"
+    },
+    "parents": {
+      "title": "Parents",
+      "list": "Parent List",
+      "communication": "Parent Communication"
+    },
+    "academic": {
+      "title": "Academic Structure",
+      "classrooms": "Classrooms",
+      "subjects": "Subjects",
+      "academic_years": "Academic Years",
+      "sections": "Shifts & Sections",
+      "general": "General Classes",
+      "diploma": "Diploma Classes",
+      "science": "Science Track",
+      "social": "Social Track"
+    },
+    "attendance": {
+      "title": "Attendance Management",
+      "student": "Student Attendance",
+      "teacher": "Teacher Attendance",
+      "daily": "Daily Attendance",
+      "monthly": "Monthly Attendance",
+      "absent_late": "Absent / Late / Permission"
+    },
+    "timetables": {
+      "title": "Study Timetable",
+      "structure": "Time Structure",
+      "class": "Class Timetable",
+      "teacher": "Teacher Timetable",
+      "room": "Room Timetable",
+      "exam": "Exam Timetable",
+      "print": "Print Timetable"
+    },
+    "exams": {
+      "title": "Exams & Scores",
+      "manage": "Manage Exams",
+      "schedule": "Exam Schedule",
+      "enter_scores": "Enter Student Scores",
+      "calculation": "Calculate Scores & Grades",
+      "ranking": "Student Ranking",
+      "report_cards": "Report Cards"
+    },
+    "finance": {
+      "title": "Finance",
+      "fees": "School Fees",
+      "payments": "Payment Records",
+      "expenses": "Expenses",
+      "income": "Income",
+      "reports": "Financial Reports"
+    },
+    "library": {
+      "title": "Library",
+      "books": "Book List",
+      "borrow": "Borrow Books",
+      "return": "Return Books",
+      "overdue": "Overdue Books"
+    },
+    "communication": {
+      "title": "Communication & News",
+      "announcements": "Announcements",
+      "notifications": "Notifications",
+      "events": "School Events",
+      "calendar": "Activity Calendar"
+    },
+    "reports": {
+      "title": "Reports & Analytics",
+      "students": "Student Reports",
+      "teachers": "Teacher Reports",
+      "attendance": "Attendance Reports",
+      "exams": "Exam Reports",
+      "finance": "Financial Reports",
+      "export": "Export PDF / Excel"
+    },
+    "security": {
+      "title": "Users & Security",
+      "users": "Users",
+      "roles": "Roles",
+      "permissions": "Permissions",
+      "history": "Login History",
+      "logs": "Activity Logs"
+    },
+    "settings": {
+      "title": "System Settings",
+      "info": "School Information",
+      "branding": "Logo & Branding",
+      "language": "Khmer / English Language",
+      "academic": "Level Settings",
+      "backup": "Database Backup",
+      "profile": "Profile Account"
+    }
+  },
+
+  "navbar": {
+    "open_menu": "Open Menu",
+    "search_placeholder": "Search students, teachers, documents... (Ctrl + K)",
+    "search_input_placeholder": "Search students, teachers, classrooms...",
+    "quick_links": "Quick Links",
+    "q_students": "Students",
+    "q_teachers": "Teachers",
+    "q_timetable": "Timetable",
+    "q_exams": "Exam Scores",
+    "close": "Close",
+    "search": "Search",
+    "help": "Help",
+    "notifications": "Notifications",
+    "personal_info": "Personal Info",
+    "change_password": "Change Password",
+    "logout": "Logout",
+    "role_admin": "Administrator",
+    "role_teacher": "Teacher",
+    "role_student": "Student"
+  }
 }

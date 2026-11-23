@@ -102,14 +102,19 @@ const Students = () => {
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            {lang === 'KH' ? 'ការគ្រប់គ្រងសិស្ស' : 'Student Management'}
-            <span className="text-[11px] bg-blue-500/15 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full font-semibold border border-blue-500/20 flex items-center gap-1">
-              <Sparkles className="w-3 h-3" />
-              {lang === 'KH' ? `សរុប ${students.length} នាក់` : `Total ${students.length}`}
+          <div className="flex items-center gap-3">
+            <span className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-500 dark:text-blue-400 shadow-sm border border-blue-100 dark:border-blue-500/20">
+              <Users className="w-5 h-5 drop-shadow-[0_0_6px_rgba(59,130,246,0.5)]" strokeWidth={2} />
             </span>
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white leading-tight flex items-center gap-2">
+              {lang === 'KH' ? 'ការគ្រប់គ្រងសិស្ស' : 'Student Management'}
+              <span className="text-[11px] bg-blue-500/15 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full font-semibold border border-blue-500/20 flex items-center gap-1">
+                <Sparkles className="w-3 h-3" />
+                {lang === 'KH' ? `សរុប ${students.length} នាក់` : `Total ${students.length}`}
+              </span>
+            </h1>
+          </div>
+          <p className="text-[14px] text-slate-500 dark:text-slate-400 mt-2">
             {lang === 'KH'
               ? 'គ្រប់គ្រងបញ្ជីឈ្មោះសិស្ស បន្ថែមសិស្សថ្មី កែប្រែព័ត៌មាន និងចាត់ថ្នាក់រៀន'
               : 'Manage student records, enrollment, class assignments, and personal details.'}
@@ -118,10 +123,10 @@ const Students = () => {
 
         <button
           onClick={() => setIsInputOpen(true)}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm hover:shadow active:scale-95 cursor-pointer self-start md:self-auto"
+          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[14px] font-semibold shadow-sm hover:shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer transition-all"
         >
-          <Plus className="w-4 h-4" />
-          {lang === 'KH' ? 'បន្ថែមសិស្សថ្មី' : 'Add New Student'}
+          <Plus className="w-4 h-4" strokeWidth={2.5} />
+          <span>{lang === 'KH' ? 'បន្ថែមសិស្សថ្មី' : 'Add New Student'}</span>
         </button>
       </div>
 
@@ -184,26 +189,24 @@ const Students = () => {
         </div>
       </div>
 
-      {/* Notifications */}
+      {/* Alert Messages */}
       {success && (
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl text-sm flex items-center gap-3 animate-fade-in shadow-xs">
-          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-          <span className="font-medium">{success}</span>
+        <div className="p-4 rounded-xl text-[13px] font-semibold flex items-center gap-2 animate-fade-in bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+          <CheckCircle2 className="w-5 h-5" />
+          {success}
         </div>
       )}
-
       {error && (
-        <div className="p-4 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60 rounded-2xl text-sm flex items-center gap-3 animate-fade-in shadow-xs">
-          <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
-          <span className="font-medium">{error}</span>
+        <div className="p-4 rounded-xl text-[13px] font-semibold flex items-center gap-2 animate-fade-in bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20">
+          <AlertCircle className="w-5 h-5" />
+          {error}
         </div>
       )}
 
-      {/* Search & Filter Bar */}
-      <div className="bg-white dark:bg-[#1e293b] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-        {/* Search Input */}
-        <div className="relative flex-1">
-          <Search className="w-4.5 h-4.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* Filter and Search Bar */}
+      <div className="bg-white dark:bg-[#1e293b] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-blue-500 dark:text-blue-400 pointer-events-none" />
           <input
             type="text"
             placeholder={
@@ -213,45 +216,41 @@ const Students = () => {
             }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+            className="w-full pl-9 pr-4 py-2.5 text-[14px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all"
           />
         </div>
 
-        {/* Classroom Filter */}
-        <div className="relative min-w-[200px]">
-          <Filter className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <select
-            value={selectedClassroom}
-            onChange={(e) => setSelectedClassroom(e.target.value)}
-            className="w-full pl-9.5 pr-8 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer appearance-none transition-all"
-          >
-            <option value="">{lang === 'KH' ? '-- គ្រប់ថ្នាក់ទាំងអស់ --' : '-- All Classes --'}</option>
-            {classrooms.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-xs">
-            ▼
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
+            <Filter className="w-4 h-4 text-violet-500 dark:text-violet-400" />
+            <select
+              value={selectedClassroom}
+              onChange={(e) => setSelectedClassroom(e.target.value)}
+              className="text-[14px] bg-transparent text-slate-900 dark:text-white focus:outline-none cursor-pointer appearance-none pr-4"
+            >
+              <option value="">{lang === 'KH' ? 'គ្រប់ថ្នាក់ទាំងអស់' : 'All Classes'}</option>
+              {classrooms.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
           </div>
+          {(searchTerm || selectedClassroom) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setSelectedClassroom('');
+              }}
+              className="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-[14px] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              title="Reset Filters"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{lang === 'KH' ? 'សម្អាត' : 'Reset'}</span>
+            </button>
+          )}
         </div>
-
-        {/* Reset Filter Button */}
-        {(searchTerm || selectedClassroom) && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearchTerm('');
-              setSelectedClassroom('');
-            }}
-            className="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-            title="Reset Filters"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{lang === 'KH' ? 'សម្អាត' : 'Reset'}</span>
-          </button>
-        )}
       </div>
 
       {/* Main Students Table Card */}
@@ -288,47 +287,55 @@ const Students = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50/75 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider border-b border-slate-200/80 dark:border-slate-800">
+            <table className="w-full text-left text-[14px] whitespace-nowrap font-khmer">
+              
+              {/* THEAD ដូច StudentDiscipline */}
+              <thead className="bg-primary-400 dark:bg-slate-900/50 text-white dark:text-slate-300 text-[14px] sm:text-[15px] font-bold border-b border-slate-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-4">អត្តលេខ</th>
-                  <th className="px-6 py-4">ឈ្មោះសិស្ស (ខ្មែរ / ឡាតាំង)</th>
-                  <th className="px-6 py-4">ភេទ</th>
-                  <th className="px-6 py-4">ថ្នាក់រៀន</th>
-                  <th className="px-6 py-4">ផ្នែកសិក្សា</th>
-                  <th className="px-6 py-4">ទូរស័ព្ទអាណាព្យាបាល</th>
-                  <th className="px-6 py-4">ស្ថានភាព</th>
-                  <th className="px-6 py-4 text-center">សកម្មភាព</th>
+                  <th className="px-5 py-4 text-left">អត្តលេខ</th>
+                  <th className="px-5 py-4 text-left">ឈ្មោះសិស្ស (ខ្មែរ / ឡាតាំង)</th>
+                  <th className="px-5 py-4 text-center">ភេទ</th>
+                  <th className="px-5 py-4 text-center">ថ្នាក់រៀន</th>
+                  <th className="px-5 py-4 text-center">ផ្នែកសិក្សា</th>
+                  <th className="px-5 py-4 text-center">ទូរស័ព្ទអាណាព្យាបាល</th>
+                  <th className="px-5 py-4 text-center">ស្ថានភាព</th>
+                  <th className="px-5 py-4 text-right">សកម្មភាព</th>
                 </tr>
               </thead>
+              
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
                 {students.map((student) => (
                   <tr
                     key={student.id}
-                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors group"
                   >
                     {/* Student Code */}
-                    <td className="px-6 py-4 font-mono font-bold text-xs text-blue-600 dark:text-blue-400">
-                      {student.student_code}
+                    <td className="px-5 py-3 text-left">
+                      <span className="font-mono font-bold text-[13px] text-blue-600 dark:text-blue-400">
+                        {student.student_code}
+                      </span>
                     </td>
 
                     {/* Name KM & EN */}
-                    <td className="px-6 py-4">
-                      <div className="font-bold text-slate-900 dark:text-white leading-tight">
-                        {student.full_name_km}
-                      </div>
-                      <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                        {student.full_name_en || '—'}
+                    <td className="px-5 py-3 text-left">
+                      <div className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <UserCheck className="w-4 h-4 text-blue-500 shrink-0" />
+                        <div>
+                          <div>{student.full_name_km}</div>
+                          <div className="text-[12px] text-slate-400 font-normal">
+                            {student.full_name_en || '—'}
+                          </div>
+                        </div>
                       </div>
                     </td>
 
                     {/* Gender */}
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-3 text-center">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        className={`inline-flex items-center justify-center px-2.5 py-1 rounded-md text-[12px] font-medium border ${
                           student.gender === 'F' || student.gender === 'female'
-                            ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                            : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20'
+                            : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20'
                         }`}
                       >
                         {student.gender === 'F' || student.gender === 'female' ? 'ស្រី' : 'ប្រុស'}
@@ -336,24 +343,24 @@ const Students = () => {
                     </td>
 
                     {/* Classroom */}
-                    <td className="px-6 py-4 font-medium">
+                    <td className="px-5 py-3 text-center">
                       {student.classroom?.name ? (
-                        <span className="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-                          <School className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1 rounded-md text-[12px] border border-emerald-100 dark:border-emerald-500/20">
+                          <School className="w-3.5 h-3.5" />
                           {student.classroom.name}
                         </span>
                       ) : (
-                        <span className="text-slate-400 text-xs">មិនទាន់ចាត់ថ្នាក់</span>
+                        <span className="text-slate-400 text-[12px]">មិនទាន់ចាត់ថ្នាក់</span>
                       )}
                     </td>
 
                     {/* Stream */}
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-3 text-center">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${
+                        className={`inline-flex items-center justify-center px-2.5 py-1 rounded-md text-[12px] font-medium border ${
                           student.stream === 'social'
-                            ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
-                            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                            ? 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-400 dark:border-purple-500/20'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
                         }`}
                       >
                         {student.stream === 'social' ? 'សង្គម' : 'វិទ្យាសាស្ត្រ'}
@@ -361,17 +368,19 @@ const Students = () => {
                     </td>
 
                     {/* Parent Phone */}
-                    <td className="px-6 py-4 text-xs font-mono text-slate-600 dark:text-slate-400">
-                      {student.parent_phone || '—'}
+                    <td className="px-5 py-3 text-center">
+                      <div className="flex items-center justify-center gap-1.5 font-mono text-[13px] text-slate-500">
+                        {student.parent_phone || '—'}
+                      </div>
                     </td>
 
                     {/* Status */}
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-3 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium border ${
                           student.status === 'active' || !student.status
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                            : 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
+                            : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
                         }`}
                       >
                         <span
@@ -386,21 +395,21 @@ const Students = () => {
                     </td>
 
                     {/* Actions */}
-                    <td className="px-6 py-4 text-center">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className="px-5 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
                         <button
                           onClick={() => setEditingStudent(student)}
-                          className="p-1.5 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 transition-all cursor-pointer"
+                          className="p-1.5 rounded-lg text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/20 transition-colors cursor-pointer"
                           title="Edit Student"
                         >
-                          <Edit className="w-3.5 h-3.5" />
+                          <Edit className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setDeletingStudent(student)}
-                          className="p-1.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900/50 transition-all cursor-pointer"
+                          className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/20 transition-colors cursor-pointer"
                           title="Delete Student"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>

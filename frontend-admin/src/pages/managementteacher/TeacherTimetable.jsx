@@ -83,21 +83,17 @@ const TeacherTimetable = () => {
     setLoadingSchedule(true);
     try {
       // ប្រើ timetableService ដើម្បីទាញយកទិន្នន័យពិតប្រាកដ
-      // (អ្នកត្រូវប្រាកដថា API របស់អ្នកមាន endpoint នេះ)
       const res = await timetableService.getTeacherTimetable(teacherId);
       
-      // ពិនិត្យមើលថាតើ API របស់អ្នកត្រឡប់ទិន្នន័យមកជាទម្រង់អ្វី
       const data = res?.schedule || res?.data?.schedule || res?.data?.data || res?.data || (Array.isArray(res) ? res : []);
       
       if (data && data.length > 0) {
         setSchedule(data);
       } else {
-        // បើគ្មានទិន្នន័យក្នុង API សម្រាប់គ្រូនេះ បង្ហាញទទេ ឬប្រើ default
         setSchedule(defaultSchedule); 
       }
     } catch (error) {
       console.error("Failed to fetch timetable:", error);
-      // ប្រសិនបើ API មានបញ្ហា យើងប្រើទិន្នន័យសាកល្បងទៅមុន
       setSchedule(defaultSchedule);
     } finally {
       setLoadingSchedule(false);

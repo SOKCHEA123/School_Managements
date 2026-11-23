@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import i18n from '../translate/i18n';
 
 const AppContext = createContext();
 
@@ -94,6 +95,13 @@ export const AppProvider = ({ children }) => {
       return next;
     });
   };
+
+  // Sync i18n language
+  useEffect(() => {
+    if (i18n && i18n.changeLanguage) {
+      i18n.changeLanguage(lang === 'KH' ? 'km' : 'en');
+    }
+  }, [lang]);
 
   // 2. Dark Mode State
   const [isDarkMode, setIsDarkMode] = useState(() => {
