@@ -234,6 +234,62 @@ const Header = ({
 
   const studentName = student ? (lang === 'KH' ? (student.nameKh || student.nameEn || '') : (student.nameEn || student.nameKh || '')) : '';
   const studentInitial = studentName?.charAt(0)?.toUpperCase() || 'S';
+  
+  // 🟢 FIXED: ទាញយករូបភាពពី Key គ្រប់ប្រភេទ និងបង្កើត URL ពេញលេញ
+  const getAvatarUrl = () => {
+    // ពិនិត្យ Key គ្រប់ប្រភេទដែលអាចមាន
+    let rawUrl = student?.avatar || student?.photo || student?.image || student?.profile_picture || student?.profileImage || student?.avatar_url || student?.imageUrl;
+    
+    if (!rawUrl) return null;
+    
+    // ប្រសិនបើជា Base64 ស្រាប់
+    if (rawUrl.startsWith('data:image')) return rawUrl;
+    
+    // ប្រសិនបើជា Link ពេញលេញស្រាប់ (http/https)
+    if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) return rawUrl;
+    
+    // ប្រសិនបើជា Relative Path (ឧ. uploads/avatar.jpg) ត្រូវដាក់ Domain
+    // 🔴 សូមកែ Domain ខាងក្រោមនេះឱ្យត្រូវនឹង Backend របស់អ្នក (ឧ. http://localhost:5000)
+    const BASE_URL = "http://localhost:5000"; 
+    const cleanPath = rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
+    return `${BASE_URL}${cleanPath}`;
+  };
+
+  const studentAvatar = getAvatarUrl();
+
+  // Component សម្រាប់ Avatar ដែលមាន Error Handling ល្អឥតខ្ចោះ
+  const AvatarDisplay = ({ sizeClass = "w-9 h-9", textClass = "text-sm" }) => {
+    const [imageError, setImageError] = useState(false);
+
+    // កំណត់ Error ឡើងវិញនៅពេល URL ផ្លាស់ប្តូរ
+    useEffect(() => {
+      setImageError(false);
+    }, [studentAvatar]);
+
+    return (
+      <div className={`${sizeClass} rounded-full flex items-center justify-center shrink-0 overflow-hidden relative
+        bg-gradient-to-br from-white to-slate-200
+        shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.9)]`}>
+        
+        {/* បង្ហាញអក្សរកាត់ (Initial) ពណ៌ខ្មៅចាស់ មើលឃើញច្បាស់ បើគ្មានរូបភាព ឬរូបភាព Error */}
+        {(!studentAvatar || imageError) && (
+          <span className={`font-bold text-primary-950 ${textClass} absolute inset-0 flex items-center justify-center`}>
+            {studentInitial}
+          </span>
+        )}
+
+        {/* បង្ហាញរូបភាព បើមាន Link និងមិន Error */}
+        {studentAvatar && !imageError && (
+          <img 
+            src={studentAvatar} 
+            alt={studentName || 'Student'} 
+            className="w-full h-full object-cover relative z-10 bg-white"
+            onError={() => setImageError(true)} 
+          />
+        )}
+      </div>
+    );
+  };
 
   const renderUserDropdown = (isOpen) => (
     <div className={`absolute right-0 mt-3 w-60 max-w-[calc(100vw-2rem)] rounded-2xl py-2 z-[100] origin-top-right transition-all duration-300 ease-out
@@ -241,11 +297,14 @@ const Header = ({
       backdrop-blur-2xl border border-white/20
       shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.15)]
       ${isOpen ? 'opacity-100 scale-100 translate-y-0 visible pointer-events-auto' : 'opacity-0 scale-95 -translate-y-2 invisible pointer-events-none'}`}>
-      <div className="px-4 py-3 border-b border-white/10 bg-gradient-to-r from-primary/15 to-primary/5 rounded-t-2xl">
-        <p className="text-sm font-bold text-white truncate">{studentName || 'Student'}</p>
-        <p className="text-xs text-primary-200/80 truncate mt-0.5">
-          {student?.id} {student?.grade ? `• ${student.grade}` : ''}
-        </p>
+      <div className="px-4 py-3 border-b border-white/10 bg-gradient-to-r from-primary/15 to-primary/5 rounded-t-2xl flex items-center gap-3">
+        <AvatarDisplay sizeClass="w-10 h-10" textClass="text-base" />
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-white truncate">{studentName || 'Student'}</p>
+          <p className="text-xs text-primary-200/80 truncate mt-0.5">
+            {student?.id} {student?.grade ? `• ${student.grade}` : ''}
+          </p>
+        </div>
       </div>
 
       <div className="p-1.5 space-y-0.5">
@@ -365,47 +424,24 @@ const Header = ({
 
   return (
     <>
-      {/* ===== CSS សម្រាប់ Subtle Accent Line ===== */}
       <style>{`
-        /* Top accent line animation */
         @keyframes accentShimmer {
           0% { background-position: -200% 0; }
           100% { background-position: 200% 0; }
         }
-
         .header-accent-line {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 2px;
-          background: linear-gradient(
-            90deg,
-            transparent 0%,
-            rgba(59, 130, 246, 0.6) 25%,
-            rgba(139, 92, 246, 0.8) 50%,
-            rgba(59, 130, 246, 0.6) 75%,
-            transparent 100%
-          );
+          position: absolute; top: 0; left: 0; right: 0; height: 2px;
+          background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.6) 25%, rgba(139, 92, 246, 0.8) 50%, rgba(59, 130, 246, 0.6) 75%, transparent 100%);
           background-size: 200% 100%;
           animation: accentShimmer 4s ease-in-out infinite;
           z-index: 30;
         }
-
-        /* Soft ambient glow */
         .header-glow {
-          position: absolute;
-          top: -40px;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 60%;
-          height: 80px;
+          position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+          width: 60%; height: 80px;
           background: radial-gradient(ellipse, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
-          filter: blur(20px);
-          pointer-events: none;
-          z-index: 1;
+          filter: blur(20px); pointer-events: none; z-index: 1;
         }
-
         @media (prefers-reduced-motion: reduce) {
           .header-accent-line {
             animation: none;
@@ -416,20 +452,15 @@ const Header = ({
 
       <header className={`sticky top-0 z-50 transition-all duration-500 border-b
         bg-gradient-to-br from-slate-950/95 via-primary-950/95 to-primary-900/95
-        backdrop-blur-2xl
-        border-white/10
+        backdrop-blur-2xl border-white/10
         ${isScrolled
           ? 'shadow-[0_15px_50px_-10px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] py-0'
           : 'shadow-[0_10px_40px_-5px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] py-0'
         }`}>
         
-        {/* Subtle accent line on top */}
         <div className="header-accent-line" />
-        
-        {/* Soft ambient glow */}
         <div className="header-glow" />
 
-        {/* Content */}
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 z-20">
           <div className={`flex justify-between items-center gap-x-4 transition-all duration-500 ${isScrolled ? 'h-16' : 'h-20'}`}>
 
@@ -438,8 +469,7 @@ const Header = ({
               <div className="relative w-12 h-12 rounded-2xl overflow-hidden flex items-center justify-center shrink-0
                 bg-gradient-to-br from-white via-slate-100 to-slate-300
                 shadow-[0_8px_25px_-5px_rgba(59,130,246,0.4),0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.9)]
-                border border-white/60
-                transition-all duration-500 group-hover:scale-105 group-hover:shadow-[0_12px_35px_-5px_rgba(59,130,246,0.6),inset_0_1px_0_rgba(255,255,255,0.9)]">
+                border border-white/60 transition-all duration-500 group-hover:scale-105 group-hover:shadow-[0_12px_35px_-5px_rgba(59,130,246,0.6),inset_0_1px_0_rgba(255,255,255,0.9)]">
                 <img
                   src="/Logo.png"
                   alt="School Logo"
@@ -532,11 +562,7 @@ const Header = ({
                 <div className="relative ml-2" ref={userMenuRef}>
                   <button type="button" onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} className="flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full transition-all duration-300 cursor-pointer text-white shadow-[0_6px_20px_-4px_rgba(59,130,246,0.3),inset_0_1px_0_rgba(255,255,255,0.2)] active:scale-95
                     bg-gradient-to-br from-white/15 to-white/5 border border-white/20 hover:bg-white/20 hover:border-white/30">
-                    <span className="w-9 h-9 rounded-full text-sm font-bold flex items-center justify-center shrink-0
-                      bg-gradient-to-br from-white to-slate-200 text-primary-950
-                      shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.9)]">
-                      {studentInitial}
-                    </span>
+                    <AvatarDisplay sizeClass="w-9 h-9" textClass="text-sm" />
                     <span className="text-sm font-semibold max-w-[120px] truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                       {studentName?.split(' ')[0] || 'Student'}
                     </span>
@@ -581,11 +607,9 @@ const Header = ({
                       setIsUserMenuOpen(!isUserMenuOpen);
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-9 h-9 rounded-full text-sm font-bold flex items-center justify-center cursor-pointer shrink-0 active:scale-90 transition-transform
-                      bg-gradient-to-br from-white to-slate-200 text-primary-950
-                      shadow-[0_4px_12px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.9)]"
+                    className="flex items-center justify-center cursor-pointer shrink-0 active:scale-90 transition-transform"
                   >
-                    {studentInitial}
+                    <AvatarDisplay sizeClass="w-9 h-9" textClass="text-sm" />
                   </button>
                   {renderUserDropdown(isUserMenuOpen)}
                 </div>

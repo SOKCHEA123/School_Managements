@@ -64,8 +64,8 @@ const UserProfile = ({ lang, student, setActiveTab, onLogout }) => {
                 {studentName}
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {txt.studentId}: <span className="font-semibold text-gray-700 dark:text-gray-200">{student?.id || 'STU001'}</span>
-                {' • '}{student?.class || '10A'}
+                {txt.studentId}: <span className="font-semibold text-gray-700 dark:text-gray-200">{student?.student_id || student?.student_code || student?.id || 'STU001'}</span>
+                {' • '}{student?.classroom?.name || student?.grade || student?.class || '12A'}
               </p>
 
               {/* Quick action buttons */}
@@ -119,27 +119,27 @@ const UserProfile = ({ lang, student, setActiveTab, onLogout }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700/60">
               <p className="text-xs text-gray-500 dark:text-gray-400">{txt.nameKh}</p>
-              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.nameKh || 'សុខ ដារា'}</p>
+              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.nameKh || student?.name || 'សុខ ដារា'}</p>
             </div>
             <div className="p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700/60">
               <p className="text-xs text-gray-500 dark:text-gray-400">{txt.nameEn}</p>
-              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.nameEn || 'Sok Dara'}</p>
+              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.nameEn || student?.name || 'Sok Dara'}</p>
             </div>
             <div className="p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700/60">
               <p className="text-xs text-gray-500 dark:text-gray-400">{txt.studentId}</p>
-              <p className="text-base font-bold text-primary mt-1">{student?.id || 'STU001'}</p>
+              <p className="text-base font-bold text-primary mt-1">{student?.student_id || student?.student_code || student?.id || 'STU001'}</p>
             </div>
             <div className="p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700/60">
               <p className="text-xs text-gray-500 dark:text-gray-400">{txt.grade}</p>
-              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.grade || (isKh ? 'ថ្នាក់ទី ១០' : 'Grade 10')} ({student?.class || '10A'})</p>
+              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.classroom?.name || student?.grade || student?.class || (isKh ? 'ថ្នាក់ទី ១២' : 'Grade 12')}</p>
             </div>
             <div className="p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700/60">
               <p className="text-xs text-gray-500 dark:text-gray-400">{txt.gender}</p>
-              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{txt.male}</p>
+              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.gender === 'female' || student?.gender === 'ស្រី' ? (isKh ? 'ស្រី' : 'Female') : (isKh ? 'ប្រុស' : 'Male')}</p>
             </div>
             <div className="p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-900/40 border border-gray-100 dark:border-gray-700/60">
               <p className="text-xs text-gray-500 dark:text-gray-400">{txt.dob}</p>
-              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">15/05/2009</p>
+              <p className="text-base font-bold text-gray-900 dark:text-white mt-1">{student?.dob || '15/05/2008'}</p>
             </div>
           </div>
         </div>
@@ -159,16 +159,16 @@ const UserProfile = ({ lang, student, setActiveTab, onLogout }) => {
             <div className="space-y-3 text-sm">
               <div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{txt.phone}</p>
-                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">012 888 999</p>
+                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">{student?.phone || student?.parent_phone || '012 888 999'}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{txt.email}</p>
-                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">sok.dara@student.edu.kh</p>
+                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">{student?.email || 'student@school.edu.kh'}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{txt.address}</p>
                 <p className="font-semibold text-gray-900 dark:text-white mt-0.5">
-                  {isKh ? 'ឃុំស្នួល, ស្រុកស្នួល, ខេត្តក្រចេះ' : 'Snoul Commune, Snoul District, Kratie'}
+                  {student?.address || (isKh ? 'ឃុំស្នួល, ស្រុកស្នួល, ខេត្តក្រចេះ' : 'Snoul Commune, Snoul District, Kratie')}
                 </p>
               </div>
             </div>
@@ -188,16 +188,16 @@ const UserProfile = ({ lang, student, setActiveTab, onLogout }) => {
               <div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{txt.guardianName}</p>
                 <p className="font-semibold text-gray-900 dark:text-white mt-0.5">
-                  {isKh ? 'សុខ សម្បត្តិ' : 'Sok Sambath'}
+                  {student?.father_name || student?.mother_name || (isKh ? 'សុខ សម្បត្តិ' : 'Sok Sambath')}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{txt.relationship}</p>
-                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">{txt.father}</p>
+                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">{student?.father_name ? (isKh ? 'ឪពុក' : 'Father') : (isKh ? 'ម្តាយ' : 'Mother')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{txt.guardianPhone}</p>
-                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">098 777 666</p>
+                <p className="font-semibold text-gray-900 dark:text-white mt-0.5">{student?.parent_phone || '098 777 666'}</p>
               </div>
             </div>
           </div>

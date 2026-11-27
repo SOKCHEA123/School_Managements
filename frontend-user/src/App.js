@@ -122,6 +122,9 @@ function App() {
   const handleLogout = () => {
     setStudent(null);
     localStorage.removeItem('student');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('user');
+    sessionStorage.clear();
     if (typeof window !== 'undefined') {
       window.location.hash = '';
       window.history.replaceState({}, '', window.location.pathname);

@@ -1,9 +1,67 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import studentService from '../../services/studentService';
 
-const StudentGrades = ({ lang, student, onLogout }) => {
+const StudentGrades = ({ lang, student: initialStudent, onLogout }) => {
+  const [currentStudent, setCurrentStudent] = useState(initialStudent);
+
+  useEffect(() => {
+    setCurrentStudent(initialStudent);
+  }, [initialStudent]);
   const [viewMode, setViewMode] = useState('semester');
   const [selectedSemester, setSelectedSemester] = useState(1);
   const [selectedMonth, setSelectedMonth] = useState('oct');
+  const [apiGrades, setApiGrades] = useState(null);
+  const [isLoadingGrades, setIsLoadingGrades] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchPortalData = async () => {
+      setIsLoadingGrades(true);
+      try {
+        // ទាញយកពិន្ទុ និងព័ត៌មាន Profile ផ្ទាល់ពី Backend
+        const [gradesRes, profileRes] = await Promise.allSettled([
+          studentService.getGrades(),
+          studentService.getProfile(),
+        ]);
+
+        if (isMounted) {
+          if (profileRes.status === 'fulfilled' && profileRes.value?.data) {
+            const p = profileRes.value.data;
+            const updated = {
+              ...currentStudent,
+              id: p.id || currentStudent?.id,
+              student_id: p.student_code || p.student_id || currentStudent?.student_id,
+              student_code: p.student_code || currentStudent?.student_code,
+              nameKh: p.name_km || p.full_name_km || currentStudent?.nameKh,
+              nameEn: p.name_en || p.full_name_en || currentStudent?.nameEn,
+              name: p.name_km || p.name || currentStudent?.name,
+              classroom: { name: p.classroom || p.grade || '12A' },
+              grade: p.classroom || p.grade || currentStudent?.grade,
+              gender: p.gender || currentStudent?.gender,
+              dob: p.dob || currentStudent?.dob,
+              address: p.address || currentStudent?.address,
+              parent_phone: p.parent_phone || currentStudent?.parent_phone,
+            };
+            setCurrentStudent(updated);
+            localStorage.setItem('student', JSON.stringify(updated));
+          }
+
+          if (gradesRes.status === 'fulfilled' && gradesRes.value?.data?.data && Array.isArray(gradesRes.value.data.data) && gradesRes.value.data.data.length > 0) {
+            setApiGrades(gradesRes.value.data.data);
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to fetch portal data from API:', err);
+      } finally {
+        if (isMounted) setIsLoadingGrades(false);
+      }
+    };
+
+    fetchPortalData();
+    return () => { isMounted = false; };
+  }, []);
+
+  const student = currentStudent || initialStudent;
 
   // ============ ការបកប្រែភាសា (Translation) ============
   const txt = {
@@ -224,10 +282,10 @@ const StudentGrades = ({ lang, student, onLogout }) => {
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">{studentName}</h1>
                 <div className="flex flex-wrap gap-x-6 gap-y-2 mt-2 text-sm text-slate-600 dark:text-slate-400">
                   <span className="flex items-center gap-1.5">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">{txt.studentId}:</span> {student?.id}
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">{txt.studentId}:</span> {student?.student_id || student?.student_code || student?.id}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">{txt.classLabel}:</span> {student?.grade}
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">{txt.classLabel}:</span> {student?.classroom?.name || student?.grade || student?.class || '12A'}
                   </span>
                   <span className="flex items-center gap-1.5 bg-primary/10 text-primary px-2 py-0.5 rounded text-xs font-semibold">
                     {txt.year}
