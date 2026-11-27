@@ -262,10 +262,6 @@ const Header = ({
     const [imageError, setImageError] = useState(false);
 
     // កំណត់ Error ឡើងវិញនៅពេល URL ផ្លាស់ប្តូរ
-    useEffect(() => {
-      setImageError(false);
-    }, [studentAvatar]);
-
     return (
       <div className={`${sizeClass} rounded-full flex items-center justify-center shrink-0 overflow-hidden relative
         bg-gradient-to-br from-white to-slate-200

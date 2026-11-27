@@ -10,56 +10,41 @@ const StudentGrades = ({ lang, student: initialStudent, onLogout }) => {
   const [viewMode, setViewMode] = useState('semester');
   const [selectedSemester, setSelectedSemester] = useState(1);
   const [selectedMonth, setSelectedMonth] = useState('oct');
-  const [apiGrades, setApiGrades] = useState(null);
-  const [isLoadingGrades, setIsLoadingGrades] = useState(false);
-
   useEffect(() => {
     let isMounted = true;
     const fetchPortalData = async () => {
-      setIsLoadingGrades(true);
       try {
-        // ទាញយកពិន្ទុ និងព័ត៌មាន Profile ផ្ទាល់ពី Backend
-        const [gradesRes, profileRes] = await Promise.allSettled([
-          studentService.getGrades(),
-          studentService.getProfile(),
-        ]);
+        // ទាញយកព័ត៌មាន Profile ផ្ទាល់ពី Backend
+        const profileRes = await studentService.getProfile();
 
-        if (isMounted) {
-          if (profileRes.status === 'fulfilled' && profileRes.value?.data) {
-            const p = profileRes.value.data;
-            const updated = {
-              ...currentStudent,
-              id: p.id || currentStudent?.id,
-              student_id: p.student_code || p.student_id || currentStudent?.student_id,
-              student_code: p.student_code || currentStudent?.student_code,
-              nameKh: p.name_km || p.full_name_km || currentStudent?.nameKh,
-              nameEn: p.name_en || p.full_name_en || currentStudent?.nameEn,
-              name: p.name_km || p.name || currentStudent?.name,
-              classroom: { name: p.classroom || p.grade || '12A' },
-              grade: p.classroom || p.grade || currentStudent?.grade,
-              gender: p.gender || currentStudent?.gender,
-              dob: p.dob || currentStudent?.dob,
-              address: p.address || currentStudent?.address,
-              parent_phone: p.parent_phone || currentStudent?.parent_phone,
-            };
-            setCurrentStudent(updated);
-            localStorage.setItem('student', JSON.stringify(updated));
-          }
-
-          if (gradesRes.status === 'fulfilled' && gradesRes.value?.data?.data && Array.isArray(gradesRes.value.data.data) && gradesRes.value.data.data.length > 0) {
-            setApiGrades(gradesRes.value.data.data);
-          }
+        if (isMounted && profileRes?.data) {
+          const p = profileRes.data;
+          const updated = {
+            ...initialStudent,
+            id: p.id || initialStudent?.id,
+            student_id: p.student_code || p.student_id || initialStudent?.student_id,
+            student_code: p.student_code || initialStudent?.student_code,
+            nameKh: p.name_km || p.full_name_km || initialStudent?.nameKh,
+            nameEn: p.name_en || p.full_name_en || initialStudent?.nameEn,
+            name: p.name_km || p.name || initialStudent?.name,
+            classroom: { name: p.classroom || p.grade || '12A' },
+            grade: p.classroom || p.grade || initialStudent?.grade,
+            gender: p.gender || initialStudent?.gender,
+            dob: p.dob || initialStudent?.dob,
+            address: p.address || initialStudent?.address,
+            parent_phone: p.parent_phone || initialStudent?.parent_phone,
+          };
+          setCurrentStudent(updated);
+          localStorage.setItem('student', JSON.stringify(updated));
         }
       } catch (err) {
         console.warn('Failed to fetch portal data from API:', err);
-      } finally {
-        if (isMounted) setIsLoadingGrades(false);
       }
     };
 
     fetchPortalData();
     return () => { isMounted = false; };
-  }, []);
+  }, [initialStudent]);
 
   const student = currentStudent || initialStudent;
 

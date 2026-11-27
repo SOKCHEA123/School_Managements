@@ -5,7 +5,6 @@ const LocationMap = ({ lang }) => {
     // កូអរដោនេប្រហាក់ប្រហែលនៃស្រុកស្នួល ខេត្តក្រចេះ (យោងតាម Wikidata)
     // សម្រាប់ការស្វែងរកឈ្មោះសាលាដោយផ្ទាល់ យើងប្រើ Google Maps Query ជំនួសវិញ
     const schoolNameEn = 'Hun Sen Snoul High School, Kratie, Cambodia';
-    const schoolNameKh = 'វិទ្យាល័យ ហ៊ុន សែន ស្នួល, ស្រុកស្នួល, ខេត្តក្រចេះ';
     const mapQuery = encodeURIComponent(schoolNameEn);
     const embedUrl = `https://maps.google.com/maps?q=${mapQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
     const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
