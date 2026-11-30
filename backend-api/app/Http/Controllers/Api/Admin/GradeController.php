@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGradeRequest;
 use App\Models\Classroom;
 use App\Models\Grade;
+use App\Models\GradeRule;
 use App\Services\GradeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -101,7 +102,20 @@ class GradeController extends Controller
         $month = $request->month;
 
         $classroom = Classroom::with('academicYear')->findOrFail($classroomId);
+        $levelGroup = (int) $classroom->grade_level <= 9
+            ? 'lower_secondary'
+            : 'upper_secondary';
+        $levelGroups = (int) $classroom->grade_level === 9 || (int) $classroom->grade_level === 12
+            ? ['diploma', $levelGroup, 'all']
+            : [$levelGroup, 'all'];
+        $gradingRules = GradeRule::query()
+            ->where('is_active', true)
+            ->whereIn('level_group', $levelGroups)
+            ->get();
 
+        $gradingRules = $gradingRules->sortBy(function (GradeRule $rule) use ($levelGroups) {
+            return [array_search($rule->level_group, $levelGroups, true), -$rule->min_score];
+        })->values();
         // ទាញយកមុខវិជ្ជាទាំងអស់
         $subjects = \App\Models\Subject::all()->keyBy('id');
         $totalCoefficient = $subjects->sum('coefficient') ?: 1;
@@ -143,11 +157,10 @@ class GradeController extends Controller
             $average = round($totalWeightedScore / $totalCoefficient, 2);
 
             // កំណត់និទ្ទេសរួមតាមស្ដង់ដារកម្ពុជា
-            $letterGrade = 'F';
-            if ($average >= 85) $letterGrade = 'A';
-            elseif ($average >= 75) $letterGrade = 'B';
-            elseif ($average >= 65) $letterGrade = 'C';
-            elseif ($average >= 50) $letterGrade = 'D';
+            $matchedRule = $gradingRules->first(
+                fn (GradeRule $rule) => $average >= $rule->min_score && $average <= $rule->max_score
+            );
+            $letterGrade = $matchedRule?->grade ?? 'F';
 
             $studentScores[] = [
                 'student_id'     => $student->id,

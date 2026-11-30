@@ -92,7 +92,29 @@ class ClassroomController extends Controller
                 }
             }
 
-            $classrooms = Classroom::with('homeroomTeacher')->orderBy('name')->get();
+            // Keep the lower-secondary classrooms available to the student form
+            // even when the database was originally seeded with grades 10-12 only.
+            $year = $this->getOrCreateAcademicYear();
+            if ($year) {
+                foreach ([7, 8, 9] as $gradeLevel) {
+                    foreach (['A', 'B'] as $section) {
+                        $name = $gradeLevel . $section;
+                        Classroom::firstOrCreate(
+                            ['name' => $name, 'academic_year_id' => $year->id],
+                            [
+                                'grade_level' => $gradeLevel,
+                                'stream' => 'none',
+                                'room_number' => '101',
+                            ]
+                        );
+                    }
+                }
+            }
+
+            $classrooms = Classroom::with('homeroomTeacher')
+                ->orderBy('grade_level')
+                ->orderBy('name')
+                ->get();
             if ($classrooms->isNotEmpty()) {
                 return response()->json($classrooms);
             }
@@ -102,6 +124,12 @@ class ClassroomController extends Controller
 
         // Return standard classrooms if DB is empty or during initial boot
         return response()->json([
+            ['id' => 7, 'name' => '7A', 'grade_level' => 7, 'stream' => 'none', 'room_number' => '101'],
+            ['id' => 8, 'name' => '7B', 'grade_level' => 7, 'stream' => 'none', 'room_number' => '102'],
+            ['id' => 9, 'name' => '8A', 'grade_level' => 8, 'stream' => 'none', 'room_number' => '201'],
+            ['id' => 10, 'name' => '8B', 'grade_level' => 8, 'stream' => 'none', 'room_number' => '202'],
+            ['id' => 11, 'name' => '9A', 'grade_level' => 9, 'stream' => 'none', 'room_number' => '301'],
+            ['id' => 12, 'name' => '9B', 'grade_level' => 9, 'stream' => 'none', 'room_number' => '302'],
             ['id' => 1, 'name' => '12A', 'grade_level' => 12, 'stream' => 'science', 'room_number' => '101'],
             ['id' => 2, 'name' => '12B', 'grade_level' => 12, 'stream' => 'social_science', 'room_number' => '102'],
             ['id' => 3, 'name' => '11A', 'grade_level' => 11, 'stream' => 'science', 'room_number' => '201'],
@@ -336,15 +364,16 @@ class ClassroomController extends Controller
     }
 
     /**
-     * Get grade levels (10,11,12).
+     * Get grade levels (7-12).
      */
     public function gradeLevels(): JsonResponse
     {
-        return response()->json([
-            ['level' => 10, 'name_km' => 'ថ្នាក់ទី ១០', 'name_en' => 'Grade 10', 'streams' => ['none']],
-            ['level' => 11, 'name_km' => 'ថ្នាក់ទី ១១', 'name_en' => 'Grade 11', 'streams' => ['science', 'social_science']],
-            ['level' => 12, 'name_km' => 'ថ្នាក់ទី ១២', 'name_en' => 'Grade 12', 'streams' => ['science', 'social_science']],
-        ]);
+        return response()->json(collect(range(7, 12))->map(fn (int $level) => [
+            'level' => $level,
+            'name_km' => 'ថ្នាក់ទី ' . $level,
+            'name_en' => 'Grade ' . $level,
+            'streams' => $level >= 11 ? ['science', 'social_science'] : ['none'],
+        ])->values());
     }
 
     /**

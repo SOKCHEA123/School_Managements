@@ -14,10 +14,11 @@ class GradeService
             $savedCount = 0;
 
             foreach ($data['grades'] as $item) {
+                $subjectId = $item['subject_id'] ?? $data['subject_id'] ?? null;
                 // ពិនិត្យមើលថាតើទិន្នន័យត្រូវបានចាក់សោ (Locked) រួចរាល់ហើយឬនៅ
                 $existing = Grade::where([
                     'student_id'       => $item['student_id'],
-                    'subject_id'       => $data['subject_id'],
+                    'subject_id'       => $subjectId,
                     'academic_year_id' => $data['academic_year_id'],
                     'month'            => $data['month'],
                 ])->first();
@@ -29,7 +30,7 @@ class GradeService
                 Grade::updateOrCreate(
                     [
                         'student_id'       => $item['student_id'],
-                        'subject_id'       => $data['subject_id'],
+                        'subject_id'       => $subjectId,
                         'classroom_id'     => $data['classroom_id'],
                         'academic_year_id' => $data['academic_year_id'],
                         'month'            => $data['month'],

@@ -4,11 +4,14 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\StudentPortalController;
 use App\Http\Controllers\Api\Admin\GradeController;
+use App\Http\Controllers\Api\Admin\GradeRuleController;
+use App\Http\Controllers\Api\Admin\GradeLevelController;
+use App\Http\Controllers\Api\Admin\SemesterController;
 use App\Http\Controllers\Api\Admin\StudentController;
 use App\Http\Controllers\Api\Admin\ClassroomController;
 use App\Http\Controllers\Api\Admin\TeacherController;
 use App\Http\Controllers\Api\Admin\AttendanceController;
-use App\Http\Controllers\Api\Admin\ComprehensiveDashboardController;
+use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\TimetableExamController;
 use App\Http\Controllers\Api\Admin\OperationsController;
 use App\Http\Controllers\Api\Admin\SystemSecurityController;
@@ -26,7 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ============================================================
     // 1. FRONTEND-USER (Student Portal)
     // ============================================================
-    Route::group(['prefix' => 'v1/portal', 'middleware' => ['role:student']], function () {
+    Route::group(['prefix' => 'v1/portal'], function () {
         Route::get('/my-profile',    [StudentPortalController::class, 'getProfile']);
         Route::get('/my-grades',     [StudentPortalController::class, 'getGrades']);
         Route::get('/my-attendance', [StudentPortalController::class, 'getAttendance']);
@@ -42,11 +45,11 @@ Route::middleware('auth:sanctum')->group(function () {
         // Dashboard Overview | Student Statistics | Teacher Statistics
         // Attendance Statistics | Recent Activities
         // ================================================================
-        Route::get('/dashboard/overview',              [ComprehensiveDashboardController::class, 'overview']);
-        Route::get('/dashboard/student-statistics',    [ComprehensiveDashboardController::class, 'studentStatistics']);
-        Route::get('/dashboard/teacher-statistics',    [ComprehensiveDashboardController::class, 'teacherStatistics']);
-        Route::get('/dashboard/attendance-statistics', [ComprehensiveDashboardController::class, 'attendanceStatistics']);
-        Route::get('/dashboard/recent-activities',     [ComprehensiveDashboardController::class, 'recentActivities']);
+        Route::get('/dashboard/overview',              [DashboardController::class, 'overview']);
+        Route::get('/dashboard/student-statistics',    [DashboardController::class, 'studentStatistics']);
+        Route::get('/dashboard/teacher-statistics',    [DashboardController::class, 'teacherStatistics']);
+        Route::get('/dashboard/attendance-statistics', [DashboardController::class, 'attendanceStatistics']);
+        Route::get('/dashboard/recent-activities',     [DashboardController::class, 'recentActivities']);
         // NOTE: /dashboard-stats removed (ស្ទួននឹង /dashboard/overview) [Gap #10]
 
         // ================================================================
@@ -87,7 +90,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/classrooms/{id}', [ClassroomController::class, 'destroy']);
 
         // --- Grades / Level (grade 10,11,12) ---
-        Route::get('/grade-levels',       [ClassroomController::class, 'gradeLevels']);
+        Route::get('/grade-levels',       [GradeLevelController::class, 'index']);
+        Route::post('/grade-levels',      [GradeLevelController::class, 'store']);
+        Route::put('/grade-levels/{id}',  [GradeLevelController::class, 'update']);
+        Route::delete('/grade-levels/{id}', [GradeLevelController::class, 'destroy']);
+
+        // --- Semester settings (the grade records support these two codes) ---
+        Route::get('/semesters', [SemesterController::class, 'index']);
+        Route::put('/semesters/{id}', [SemesterController::class, 'update']);
+
+        // --- Grading scale rules (CRUD) ---
+        Route::get('/grading-rules',          [GradeRuleController::class, 'index']);
+        Route::post('/grading-rules',         [GradeRuleController::class, 'store']);
+        Route::put('/grading-rules/{id}',     [GradeRuleController::class, 'update']);
+        Route::delete('/grading-rules/{id}',  [GradeRuleController::class, 'destroy']);
 
         // --- Subjects (full CRUD) ---
         Route::get('/subjects',           [ClassroomController::class, 'subjects']);
