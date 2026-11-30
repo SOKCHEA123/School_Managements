@@ -10,7 +10,7 @@
   "no_account": "Don't have an account?",
   "register_here": "Register here",
   "copyright": "All rights reserved.",
-  
+
   "admin_registration": "Admin Registration",
   "register_subtitle": "Register a school management account",
   "full_name": "Full Name",
@@ -50,14 +50,16 @@
     },
     "academic": {
       "title": "Academic Structure",
+      "academic_years": "Academic Years",
+      "semesters": "Semesters / Terms",
+      "grade_levels": "Grade Levels",
+      "classes": "Classes / Sections",
       "classrooms": "Classrooms",
       "subjects": "Subjects",
-      "academic_years": "Academic Years",
-      "sections": "Shifts & Sections",
-      "general": "General Classes",
-      "diploma": "Diploma Classes",
       "science": "Science Track",
-      "social": "Social Track"
+      "social": "Social Track",
+      "diploma": "Diploma Classes",
+      "grading": "Grading & Assessment"
     },
     "attendance": {
       "title": "Attendance Management",

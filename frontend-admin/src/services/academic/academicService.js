@@ -28,6 +28,46 @@ export const academicService = {
     const res = await API.get('/admin/grade-levels');
     return res.data;
   },
+  createGradeLevel: async (data) => {
+    const res = await API.post('/admin/grade-levels', data);
+    return res.data;
+  },
+  updateGradeLevel: async (id, data) => {
+    const res = await API.put(`/admin/grade-levels/${id}`, data);
+    return res.data;
+  },
+  deleteGradeLevel: async (id) => {
+    const res = await API.delete(`/admin/grade-levels/${id}`);
+    return res.data;
+  },
+
+  // --- Semesters ---
+  getSemesters: async () => {
+    const res = await API.get('/admin/semesters');
+    return res.data;
+  },
+  updateSemester: async (id, data) => {
+    const res = await API.put(`/admin/semesters/${id}`, data);
+    return res.data;
+  },
+
+  // --- Grading Rules ---
+  getGradingRules: async () => {
+    const res = await API.get('/admin/grading-rules');
+    return res.data;
+  },
+  createGradingRule: async (data) => {
+    const res = await API.post('/admin/grading-rules', data);
+    return res.data;
+  },
+  updateGradingRule: async (id, data) => {
+    const res = await API.put(`/admin/grading-rules/${id}`, data);
+    return res.data;
+  },
+  deleteGradingRule: async (id) => {
+    const res = await API.delete(`/admin/grading-rules/${id}`);
+    return res.data;
+  },
 
   // --- Subjects ---
   getSubjects: async () => {

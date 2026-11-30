@@ -16,8 +16,8 @@ import {
   StudentDocuments,
 } from './pages/managementstudent';
 import { Teachers, TeacherAttendance, TeacherTimetable } from './pages/managementteacher';
-import { Parents, ParentCommunication } from './pages/managementparent';
-import { Academics } from './pages/managementacademic';
+import { ParentList, ParentCommunicationPage } from './pages/managementparent';
+import { AcademicOptionsPage } from './pages/managementacademic';
 import { Attendance } from './pages/managementattendance';
 import { Timetable } from './pages/managementtimetable';
 import { Exams, EnterScores } from './pages/managementexam';
@@ -106,12 +106,12 @@ function App() {
               <Route path="/teachers/attendance" element={<TeacherAttendance />} />
               <Route path="/teachers/timetable" element={<TeacherTimetable />} />
 
-              <Route path="/parents" element={<Parents />} />
-              <Route path="/parents/all" element={<Parents />} />
-              <Route path="/parents/communication" element={<ParentCommunication />} />
+              <Route path="/parents" element={<ParentList />} />
+              <Route path="/parents/all" element={<ParentList />} />
+              <Route path="/parents/communication" element={<ParentCommunicationPage />} />
 
               {/* 4. Management Academic Structure */}
-              <Route path="/academics" element={<Academics />} />
+              <Route path="/academics" element={<AcademicOptionsPage />} />
 
               {/* 5. Management Attendance & Timetable */}
               <Route path="/attendance" element={<Attendance />} />

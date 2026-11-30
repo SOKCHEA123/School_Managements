@@ -1,16 +1,55 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useTranslation } from 'react-i18next';
 import {
-  LayoutDashboard, GraduationCap, CalendarCheck, Award, Calendar,
-  DollarSign, BookOpen, Megaphone, BarChart3, ShieldCheck,
-  Settings, ChevronDown, School, Users, UserCheck, Layers,
-  Clock, FileSpreadsheet, AlertTriangle, FolderOpen, Receipt, FileText,
-  Bell, Database, Globe, Printer, Sparkles, TrendingUp,
-  ArrowRightLeft, ShieldAlert, CreditCard, TrendingDown, RotateCcw,
-  BookMarked, KeyRound, History, Download, Building, Image, User,
-  Calculator, Trophy, CheckCircle2, AlertCircle, DoorOpen, X, FlaskConical,
+  LayoutDashboard,
+  GraduationCap,
+  CalendarCheck,
+  Award,
+  Calendar,
+  DollarSign,
+  BookOpen,
+  Megaphone,
+  BarChart3,
+  ShieldCheck,
+  Settings,
+  ChevronDown,
+  School,
+  Users,
+  UserCheck,
+  Layers,
+  Clock,
+  FileSpreadsheet,
+  AlertTriangle,
+  FolderOpen,
+  Receipt,
+  FileText,
+  Bell,
+  Database,
+  Globe,
+  Printer,
+  Sparkles,
+  TrendingUp,
+  ArrowRightLeft,
+  ShieldAlert,
+  CreditCard,
+  TrendingDown,
+  RotateCcw,
+  BookMarked,
+  KeyRound,
+  History,
+  Download,
+  Building,
+  Image,
+  User,
+  Calculator,
+  Trophy,
+  CheckCircle2,
+  AlertCircle,
+  DoorOpen,
+  X,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 const isSubItemActive = (to, pathname, search) => {
@@ -97,14 +136,13 @@ const Sidebar = () => {
         hoverTint: 'group-hover:bg-blue-500/20',
         basePath: '/academics',
         subItems: [
-          { labelKey: 'sidebar.academic.classrooms', to: '/academics?tab=classrooms', icon: School, subColor: 'text-blue-400' },
-          { labelKey: 'sidebar.academic.subjects', to: '/academics?tab=subjects', icon: BookOpen, subColor: 'text-sky-400' },
           { labelKey: 'sidebar.academic.academic_years', to: '/academics?tab=academic-years', icon: Calendar, subColor: 'text-indigo-400' },
-          { labelKey: 'sidebar.academic.sections', to: '/academics?tab=sections', icon: Layers, subColor: 'text-cyan-400' },
-          { labelKey: 'sidebar.academic.general', to: '/academics?tab=general', icon: DoorOpen, subColor: 'text-emerald-400' },
-          { labelKey: 'sidebar.academic.diploma', to: '/academics?tab=diploma', icon: Award, subColor: 'text-amber-400' },
-          { labelKey: 'sidebar.academic.science', to: '/academics?tab=science', icon: FlaskConical, subColor: 'text-purple-400' },
-          { labelKey: 'sidebar.academic.social', to: '/academics?tab=social', icon: Globe, subColor: 'text-rose-400' },
+          { labelKey: 'sidebar.academic.semesters', to: '/academics?tab=semesters', icon: Clock, subColor: 'text-sky-400' },
+          { labelKey: 'sidebar.academic.grade_levels', to: '/academics?tab=grade-levels', icon: Layers, subColor: 'text-cyan-400' },
+          { labelKey: 'sidebar.academic.classes', to: '/academics?tab=classes', icon: DoorOpen, subColor: 'text-emerald-400' },
+          { labelKey: 'sidebar.academic.classrooms', to: '/academics?tab=classrooms', icon: School, subColor: 'text-blue-400' },
+          { labelKey: 'sidebar.academic.subjects', to: '/academics?tab=subjects', icon: BookOpen, subColor: 'text-teal-400' },
+          { labelKey: 'sidebar.academic.grading', to: '/academics?tab=grading', icon: SlidersHorizontal, subColor: 'text-fuchsia-400' },
         ],
       },
       {
@@ -144,7 +182,6 @@ const Sidebar = () => {
           { labelKey: 'sidebar.timetables.print', to: '/timetable?tab=print', icon: Printer, subColor: 'text-slate-400' },
         ],
       },
-      // ─── កម្រិតទី ៧ ───
       {
         id: 'exams',
         titleKey: 'sidebar.exams.title',
@@ -158,13 +195,12 @@ const Sidebar = () => {
         subItems: [
           { labelKey: 'sidebar.exams.manage', to: '/exams?tab=exams', icon: FileText, subColor: 'text-indigo-400' },
           { labelKey: 'sidebar.exams.schedule', to: '/exams?tab=schedule', icon: Calendar, subColor: 'text-sky-400' },
-          { labelKey: 'sidebar.exams.enter_scores', to: '/grades', icon: Calculator, subColor: 'text-teal-400' },
+          { labelKey: 'sidebar.exams.enter_scores', to: '/exams?tab=enter-scores', icon: Calculator, subColor: 'text-teal-400' },
           { labelKey: 'sidebar.exams.calculation', to: '/exams?tab=calculation', icon: TrendingUp, subColor: 'text-emerald-400' },
           { labelKey: 'sidebar.exams.ranking', to: '/exams?tab=ranking', icon: Trophy, subColor: 'text-amber-400' },
           { labelKey: 'sidebar.exams.report_cards', to: '/exams?tab=report-cards', icon: Award, subColor: 'text-orange-400' },
         ],
       },
-      // ─── កម្រិតទី ៨ ───
       {
         id: 'finance',
         titleKey: 'sidebar.finance.title',
@@ -183,7 +219,6 @@ const Sidebar = () => {
           { labelKey: 'sidebar.finance.reports', to: '/finance?tab=reports', icon: FileText, subColor: 'text-teal-400' },
         ],
       },
-      // ─── កម្រិតទី ៩ ───
       {
         id: 'library',
         titleKey: 'sidebar.library.title',
@@ -201,7 +236,6 @@ const Sidebar = () => {
           { labelKey: 'sidebar.library.overdue', to: '/library?tab=overdue', icon: AlertCircle, subColor: 'text-rose-400' },
         ],
       },
-      // ─── កម្រិតទី ១០ ───
       {
         id: 'communication',
         titleKey: 'sidebar.communication.title',
@@ -219,7 +253,6 @@ const Sidebar = () => {
           { labelKey: 'sidebar.communication.calendar', to: '/communication?tab=calendar', icon: Calendar, subColor: 'text-violet-400' },
         ],
       },
-      // ─── កម្រិតទី ១១ ───
       {
         id: 'reports',
         titleKey: 'sidebar.reports.title',
@@ -239,7 +272,6 @@ const Sidebar = () => {
           { labelKey: 'sidebar.reports.export', to: '/reports?tab=export', icon: Download, subColor: 'text-violet-400' },
         ],
       },
-      // ─── កម្រិតទី ១២ ───
       {
         id: 'security',
         titleKey: 'sidebar.security.title',
@@ -258,7 +290,6 @@ const Sidebar = () => {
           { labelKey: 'sidebar.security.logs', to: '/security?tab=logs', icon: Clock, subColor: 'text-slate-400' },
         ],
       },
-      // ─── កម្រិតទី ១៣ ───
       {
         id: 'settings',
         titleKey: 'sidebar.settings.title',
@@ -282,15 +313,18 @@ const Sidebar = () => {
     []
   );
 
-  const findMatchingSectionId = (pathname, search) => {
-    const found = menuItems.find(
-      (m) =>
-        pathname === m.basePath ||
-        (m.basePath !== '/dashboard' && pathname.startsWith(m.basePath + '/')) ||
-        m.subItems.some((s) => isSubItemActive(s.to, pathname, search))
-    );
-    return found ? found.id : null;
-  };
+  const findMatchingSectionId = useCallback(
+    (pathname, search) => {
+      const found = menuItems.find(
+        (m) =>
+          pathname === m.basePath ||
+          (m.basePath !== '/dashboard' && pathname.startsWith(m.basePath + '/')) ||
+          m.subItems.some((s) => isSubItemActive(s.to, pathname, search))
+      );
+      return found ? found.id : null;
+    },
+    [menuItems]
+  );
 
   const [openSection, setOpenSection] = useState(() =>
     findMatchingSectionId(location.pathname, location.search)
@@ -299,14 +333,16 @@ const Sidebar = () => {
   useEffect(() => {
     const matched = findMatchingSectionId(location.pathname, location.search);
     if (matched) setOpenSection(matched);
-  }, [location.pathname, location.search, menuItems]);
+  }, [location.pathname, location.search, findMatchingSectionId]);
 
   const toggleSection = (id) =>
     setOpenSection((prev) => (prev === id ? null : id));
 
+  const closeMobileSidebar = () => setIsMobileSidebarOpen(false);
+
   return (
     <aside
-      className={`w-[260px] min-w-[260px] h-screen bg-[#1e223c] border-r border-[#2d3357] flex flex-col shrink-0 select-none font-sans fixed inset-y-0 left-0 z-50 lg:relative lg:translate-x-0 lg:z-auto ${
+      className={`w-[260px] min-w-[260px] h-screen bg-[#1e223c] border-r border-[#2d3357] flex flex-col shrink-0 select-none font-sans fixed inset-y-0 left-0 z-50 transition-transform duration-200 lg:transition-none lg:relative lg:translate-x-0 lg:z-auto ${
         isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
@@ -341,7 +377,7 @@ const Sidebar = () => {
 
         <button
           type="button"
-          onClick={() => setIsMobileSidebarOpen(false)}
+          onClick={closeMobileSidebar}
           className="lg:hidden p-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-[#252a4a] shrink-0"
           title="បិទ Menu"
         >
@@ -354,7 +390,7 @@ const Sidebar = () => {
         {/* ─── Dashboard ─── */}
         <NavLink
           to="/dashboard"
-          onClick={() => setIsMobileSidebarOpen(false)}
+          onClick={closeMobileSidebar}
           className={({ isActive }) =>
             `group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium ${
               isActive
@@ -398,6 +434,8 @@ const Sidebar = () => {
               <button
                 type="button"
                 onClick={() => toggleSection(item.id)}
+                aria-expanded={isOpen}
+                aria-controls={`sidebar-${item.id}-submenu`}
                 className={`group w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-[13px] font-medium transition-colors ${
                   isOpen
                     ? 'bg-[#2a3050] text-slate-100'
@@ -427,25 +465,28 @@ const Sidebar = () => {
                     {t(item.titleKey)}
                   </span>
                 </div>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 shrink-0 transition-transform ${
-                    isOpen
-                      ? 'rotate-180 text-slate-300'
-                      : 'text-slate-500 group-hover:text-slate-300'
-                  }`}
-                  strokeWidth={2}
-                />
+                <span className="flex items-center gap-1.5 shrink-0">
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      isOpen
+                        ? 'rotate-180 text-slate-300'
+                        : 'text-slate-500 group-hover:text-slate-300'
+                    }`}
+                    strokeWidth={2}
+                  />
+                </span>
               </button>
 
               {/* Sub Items */}
               <div
+                id={`sidebar-${item.id}-submenu`}
                 className={`grid ${
                   isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                 } transition-all duration-200`}
               >
                 <div className="overflow-hidden">
-                  <div className="ml-4 pl-2 border-l border-[#2d3357] space-y-0.5 py-1 mt-0.5">
-                    {item.subItems.map((sub, sIdx) => {
+                  <div className="ml-4 pl-2 border-l border-[#2d3357] space-y-0.5 py-1.5 mt-0.5">
+                    {item.subItems.map((sub) => {
                       const SubIcon = sub.icon || Clock;
                       const active = isSubItemActive(
                         sub.to,
@@ -455,26 +496,29 @@ const Sidebar = () => {
 
                       return (
                         <NavLink
-                          key={sIdx}
+                          key={sub.to}
                           to={sub.to}
-                          onClick={() => setIsMobileSidebarOpen(false)}
-                          className={`group/sub flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[12.5px] transition-colors ${
+                          onClick={closeMobileSidebar}
+                          className={`group/sub relative flex min-h-9 items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] transition-all duration-150 ${
                             active
-                              ? 'bg-blue-600/25 text-blue-300 font-medium'
+                              ? 'bg-blue-600/25 text-blue-100 font-semibold ring-1 ring-inset ring-blue-400/25 shadow-sm'
                               : 'text-slate-400 hover:text-slate-100 hover:bg-[#2a3050]/80'
                           }`}
                         >
                           <SubIcon
                             className={`w-4 h-4 shrink-0 transition-all ${
                               active
-                                ? 'text-blue-300 drop-shadow-[0_0_8px_rgba(96,165,250,0.9)]'
-                                : `${sub.subColor} group-hover/sub:brightness-125 group-hover/sub:drop-shadow-[0_0_6px_currentColor]`
+                                ? 'text-blue-300'
+                                : `${sub.subColor} group-hover/sub:brightness-125`
                             }`}
                             strokeWidth={2}
                           />
-                          <span className="truncate font-khmer">
+                          <span className="min-w-0 flex-1 truncate font-khmer">
                             {t(sub.labelKey)}
                           </span>
+                          {active && (
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-300 shadow-[0_0_6px_rgba(147,197,253,0.85)]" />
+                          )}
                         </NavLink>
                       );
                     })}

@@ -15,17 +15,23 @@ import {
 } from 'lucide-react';
 import API from '../../services/api';
 import { useApp } from '../../context/AppContext';
-import InputStudent from './InputStudent';
-import EditStudent from './EditStudent';
-import DeleteStudent from './DeleteStudent';
+import InputStudent from './Student/InputStudent';
+import EditStudent from './Student/EditStudent';
+import DeleteStudent from './Student/DeleteStudent';
 
 const defaultClassrooms = [
-  { id: 1, name: '12A' },
-  { id: 2, name: '12B' },
-  { id: 3, name: '11A' },
-  { id: 4, name: '11B' },
-  { id: 5, name: '10A' },
-  { id: 6, name: '10B' },
+  { id: 7, name: '7A', grade_level: 7, stream: 'none' },
+  { id: 8, name: '7B', grade_level: 7, stream: 'none' },
+  { id: 9, name: '8A', grade_level: 8, stream: 'none' },
+  { id: 10, name: '8B', grade_level: 8, stream: 'none' },
+  { id: 11, name: '9A', grade_level: 9, stream: 'none' },
+  { id: 12, name: '9B', grade_level: 9, stream: 'none' },
+  { id: 13, name: '10A', grade_level: 10, stream: 'none' },
+  { id: 14, name: '10B', grade_level: 10, stream: 'none' },
+  { id: 15, name: '11A', grade_level: 11, stream: 'science' },
+  { id: 16, name: '11B', grade_level: 11, stream: 'social_science' },
+  { id: 17, name: '12A', grade_level: 12, stream: 'science' },
+  { id: 18, name: '12B', grade_level: 12, stream: 'social_science' },
 ];
 
 const Students = () => {

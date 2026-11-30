@@ -22,22 +22,6 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { dashboardService } from '../../services';
-import { useApp } from '../../context/AppContext';
-
-const chartData = [
-  { name: 'មករា', students: 400 },
-  { name: 'កុម្ភៈ', students: 450 },
-  { name: 'មីនា', students: 420 },
-  { name: 'មេសា', students: 480 },
-  { name: 'ឧសភា', students: 550 },
-  { name: 'មិថុនា', students: 510 },
-  { name: 'កក្កដា', students: 600 },
-  { name: 'សីហា', students: 650 },
-  { name: 'កញ្ញា', students: 620 },
-  { name: 'តុលា', students: 720 },
-  { name: 'វិច្ឆិកា', students: 780 },
-  { name: 'ធ្នូ', students: 850 },
-];
 
 // Explicit color maps so Tailwind can detect classes at build time
 const COLORS = {
@@ -50,45 +34,59 @@ const COLORS = {
 };
 
 const Dashboard = () => {
-  const { isDarkMode, lang } = useApp();
   const navigate = useNavigate();
 
-  const [stats, setStats] = useState({
-    total_students: 850,
-    total_teachers: 45,
-    total_classrooms: 24,
-    total_grades: 1250,
-    today_present: 832,
-    today_absent: 8,
-    today_permission: 7,
-    today_late: 3,
-    attendance_rate: 98.2,
-  });
+  const [stats, setStats] = useState({});
+  const [studentStats, setStudentStats] = useState({});
+  const [teacherStats, setTeacherStats] = useState({});
+  const [growthData, setGrowthData] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(false);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [overviewRes, activitiesRes] = await Promise.allSettled([
+        const [overviewRes, studentRes, teacherRes, attendanceRes, activitiesRes] = await Promise.allSettled([
           dashboardService.getOverview(),
+          dashboardService.getStudentStatistics(),
+          dashboardService.getTeacherStatistics(),
+          dashboardService.getAttendanceStatistics(),
           dashboardService.getRecentActivities(),
         ]);
+        setApiError([overviewRes, studentRes, teacherRes, attendanceRes, activitiesRes]
+          .some((result) => result.status === 'rejected'));
 
         if (overviewRes.status === 'fulfilled' && overviewRes.value) {
-          const data = overviewRes.value?.data || overviewRes.value;
-          if (data?.summary) {
-            setStats((prev) => ({ ...prev, ...data.summary }));
-          } else if (data?.total_students !== undefined) {
-            setStats((prev) => ({ ...prev, ...data }));
-          }
+          const overview = overviewRes.value?.data || overviewRes.value;
+          setStats(overview?.summary || {});
+          setGrowthData(Array.isArray(overview?.chart_student_growth) ? overview.chart_student_growth : []);
+        }
+
+        if (studentRes.status === 'fulfilled' && studentRes.value) {
+          setStudentStats(studentRes.value?.data || studentRes.value);
+        }
+
+        if (teacherRes.status === 'fulfilled' && teacherRes.value) {
+          setTeacherStats(teacherRes.value?.data || teacherRes.value);
+        }
+
+        if (attendanceRes.status === 'fulfilled' && attendanceRes.value) {
+          const attendance = attendanceRes.value?.data || attendanceRes.value;
+          setStats((prev) => ({
+            ...prev,
+            attendance_rate: attendance.average_rate ?? prev.attendance_rate ?? 0,
+            today_present: attendance.present_count ?? prev.today_present ?? 0,
+            today_absent: attendance.absent_count ?? prev.today_absent ?? 0,
+            today_permission: attendance.permission_count ?? prev.today_permission ?? 0,
+            today_late: attendance.late_count ?? prev.today_late ?? 0,
+          }));
         }
 
         if (activitiesRes.status === 'fulfilled' && activitiesRes.value) {
           const actData = activitiesRes.value?.data || activitiesRes.value;
-          if (Array.isArray(actData) && actData.length > 0) {
-            setRecentActivities(actData.slice(0, 5));
-          }
+          const activities = Array.isArray(actData) ? actData : (actData?.activities || []);
+          setRecentActivities(activities.slice(0, 5));
         }
       } catch {
         // Safe fallback
@@ -108,21 +106,59 @@ const Dashboard = () => {
   }
 
   const statCards = [
-    { label: 'សិស្សសរុប',    sublabel: 'Total Students',  value: stats.total_students,              icon: Users,         color: 'emerald', trend: '+12.5%', trendUp: true },
-    { label: 'គ្រូបង្រៀន',   sublabel: 'Total Teachers',  value: stats.total_teachers,              icon: GraduationCap, color: 'blue',    trend: '+4.1%',  trendUp: true },
-    { label: 'ថ្នាក់រៀន',     sublabel: 'Classrooms',      value: stats.total_classrooms,            icon: School,        color: 'violet',  trend: 'Stable', trendUp: null },
-    { label: 'អត្រាវត្តមាន', sublabel: 'Attendance Rate', value: `${stats.attendance_rate || 98.2}%`, icon: CalendarCheck, color: 'amber',   trend: 'ខ្ពស់',  trendUp: true },
+    { label: 'សិស្សសរុប', sublabel: 'Total Students', value: stats.total_students ?? studentStats.total_students ?? 0, icon: Users, color: 'emerald' },
+    { label: 'គ្រូបង្រៀន', sublabel: 'Total Teachers', value: stats.total_teachers ?? teacherStats.total_teachers ?? 0, icon: GraduationCap, color: 'blue' },
+    { label: 'ថ្នាក់រៀន', sublabel: 'Classrooms', value: stats.total_classrooms ?? 0, icon: School, color: 'violet' },
+    { label: 'អត្រាវត្តមាន', sublabel: 'Attendance Rate', value: `${stats.attendance_rate ?? 0}%`, icon: CalendarCheck, color: 'amber' },
   ];
 
   const attendanceItems = [
-    { label: 'មកទាន់ពេល', value: stats.today_present || 832,    color: 'emerald' },
-    { label: 'សុំច្បាប់',    value: stats.today_permission || 7,  color: 'amber' },
-    { label: 'មកយឺត',       value: stats.today_late || 3,        color: 'blue' },
-    { label: 'អវត្តមាន',    value: stats.today_absent || 8,      color: 'rose' },
+    { label: 'មកទាន់ពេល', value: stats.today_present ?? 0, color: 'emerald' },
+    { label: 'សុំច្បាប់', value: stats.today_permission ?? 0, color: 'amber' },
+    { label: 'មកយឺត', value: stats.today_late ?? 0, color: 'blue' },
+    { label: 'អវត្តមាន', value: stats.today_absent ?? 0, color: 'rose' },
+  ];
+
+  const maleStudents = Number(studentStats.male ?? 0);
+  const femaleStudents = Number(studentStats.female ?? 0);
+  const genderTotal = maleStudents + femaleStudents;
+  const malePercent = genderTotal > 0 ? (maleStudents / genderTotal) * 100 : 0;
+  const femalePercent = genderTotal > 0 ? (femaleStudents / genderTotal) * 100 : 0;
+  const gradeStats = Array.isArray(studentStats.by_grade) ? studentStats.by_grade : [];
+  const gradeStreamStats = Array.isArray(studentStats.by_grade_stream) ? studentStats.by_grade_stream : [];
+  const countForGrade = (gradeLevel, stream = null) => {
+    if (!stream) {
+      return Number(gradeStats.find((row) => Number(row.grade_level) === gradeLevel)?.total ?? 0);
+    }
+
+    return gradeStreamStats
+      .filter((row) => {
+        const rowStream = ['social', 'social-science', 'social_science'].includes(String(row.stream).toLowerCase())
+          ? 'social_science'
+          : String(row.stream).toLowerCase();
+        return Number(row.grade_level) === gradeLevel && rowStream === stream;
+      })
+      .reduce((sum, row) => sum + Number(row.total || 0), 0);
+  };
+  const openStudentList = (filters = {}) => {
+    const query = new URLSearchParams(filters);
+    const queryString = query.toString();
+    navigate(`/students${queryString ? `?${queryString}` : ''}`);
+  };
+  const teacherRows = [
+    { label: 'ប្រុស', value: Number(teacherStats.male ?? 0), color: 'blue' },
+    { label: 'ស្រី', value: Number(teacherStats.female ?? 0), color: 'rose' },
+    { label: 'គ្រូប្រចាំថ្នាក់', value: Number(teacherStats.homeroom_count ?? 0), color: 'amber' },
   ];
 
   return (
     <div className="space-y-6 min-h-full bg-slate-50 dark:bg-[#0b1120] text-slate-700 dark:text-slate-300 font-khmer transition-colors duration-200">
+
+      {apiError && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+          ទិន្នន័យខ្លះមិនអាចទាញយកពី API បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយផ្ទុកទំព័រឡើងវិញ។
+        </div>
+      )}
 
       {/* Header */}
       <div className="rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 transition-all">
@@ -170,11 +206,8 @@ const Dashboard = () => {
         {statCards.map((card, idx) => {
           const Icon = card.icon;
           const c = COLORS[card.color];
-          return (
-            <div
-              key={idx}
-              className="bg-white dark:bg-[#1e293b] p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all"
-            >
+          const cardContent = (
+            <>
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <h4 className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{card.label}</h4>
@@ -192,19 +225,29 @@ const Dashboard = () => {
                     card.value
                   )}
                 </h2>
-                <span
-                  className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                    card.trendUp === true
-                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10'
-                      : card.trendUp === false
-                      ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10'
-                      : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-500/10'
-                  }`}
-                >
-                  {card.trendUp === true && <TrendingUp className="w-3 h-3" />}
-                  {card.trend}
-                </span>
+                {card.trend && (
+                  <span className="flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-500/10">
+                    {card.trend}
+                  </span>
+                )}
               </div>
+            </>
+          );
+          const cardClassName = "w-full text-left bg-white dark:bg-[#1e293b] p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all";
+
+          return idx === 0 ? (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => openStudentList()}
+              aria-label="បើកបញ្ជីសិស្សទាំងអស់"
+              className={`${cardClassName} cursor-pointer hover:border-blue-300 dark:hover:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
+            >
+              {cardContent}
+            </button>
+          ) : (
+            <div key={idx} className={cardClassName}>
+              {cardContent}
             </div>
           );
         })}
@@ -216,17 +259,17 @@ const Dashboard = () => {
         <div className="lg:col-span-2 bg-white dark:bg-[#1e293b] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-[15px] font-bold text-slate-900 dark:text-white">កំណើនសិស្សប្រចាំឆ្នាំ</h3>
-              <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">ស្ថិតិសិស្សតាមខែ</p>
+              <h3 className="text-[15px] font-bold text-slate-900 dark:text-white">សិស្សចុះឈ្មោះថ្មីប្រចាំខែ</h3>
+              <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">រាប់តាមកាលបរិច្ឆេទបង្កើតកំណត់ត្រាសិស្ស</p>
             </div>
             <span className="flex items-center gap-1 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-md text-[12px] font-semibold border border-emerald-100 dark:border-emerald-500/20">
               <TrendingUp className="w-3.5 h-3.5" />
-              +15.4%
+              {stats.total_students ?? 0} សិស្ស
             </span>
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+              <AreaChart data={growthData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorStudents" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
@@ -310,22 +353,42 @@ const Dashboard = () => {
           <h4 className="text-[14px] font-bold text-slate-900 dark:text-white mb-4">ស្ថិតិសិស្ស</h4>
           <div className="space-y-3">
             <div className="flex justify-between text-[13px] mb-1.5">
-              <span className="text-blue-600 dark:text-blue-400 font-semibold flex items-center gap-1.5">
+              <button type="button" onClick={() => openStudentList({ gender: 'M' })} className="text-blue-600 dark:text-blue-400 font-semibold flex items-center gap-1.5 rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                ប្រុស 418
-              </span>
-              <span className="text-pink-600 dark:text-pink-400 font-semibold flex items-center gap-1.5">
+                ប្រុស {maleStudents}</button>
+              <button type="button" onClick={() => openStudentList({ gender: 'F' })} className="text-pink-600 dark:text-pink-400 font-semibold flex items-center gap-1.5 rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500">
                 <span className="w-2.5 h-2.5 rounded-full bg-pink-500" />
-                ស្រី 432
-              </span>
+                ស្រី {femaleStudents}</button>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden flex">
-              <div className="bg-blue-500 h-full w-[49.2%]" />
-              <div className="bg-pink-500 h-full w-[50.8%]" />
+              <div className="bg-blue-500 h-full" style={{ width: `${malePercent}%` }} />
+              <div className="bg-pink-500 h-full" style={{ width: `${femalePercent}%` }} />
             </div>
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between text-[13px]">
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-500/10 px-2 py-1 rounded-md">វិទ្យាសាស្ត្រ 520</span>
-              <span className="text-violet-600 dark:text-violet-400 font-semibold bg-violet-50 dark:bg-violet-500/10 px-2 py-1 rounded-md">សង្គម 330</span>
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">បែងចែកតាមកម្រិតសិក្សា</p>
+              <div className="grid grid-cols-3 gap-2">
+                {[7, 8, 10].map((gradeLevel) => (
+                  <button type="button" key={gradeLevel} onClick={() => openStudentList({ grade_level: gradeLevel })} className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 px-2 py-1.5 text-[11px] dark:bg-slate-900/60 hover:bg-blue-50 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                    <span className="text-slate-500 dark:text-slate-400">ទូទៅ {gradeLevel}</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100">{countForGrade(gradeLevel)}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => openStudentList({ grade_level: 9 })} className="w-full flex items-center justify-between rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] dark:bg-violet-500/10 hover:bg-violet-100 dark:hover:bg-violet-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+                <span className="font-semibold text-violet-700 dark:text-violet-300">ឌីប្លូម ថ្នាក់ទី ៩</span>
+                <span className="font-bold text-violet-800 dark:text-violet-200">{countForGrade(9)}</span>
+              </button>
+              <div className="grid grid-cols-2 gap-2">
+                {[11, 12].map((gradeLevel) => (
+                  <div key={gradeLevel} className="rounded-lg border border-slate-100 px-2 py-1.5 dark:border-slate-800">
+                    <div className="mb-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">ថ្នាក់ទី {gradeLevel}</div>
+                    <div className="flex justify-between gap-1 text-[10px]">
+                      <button type="button" onClick={() => openStudentList({ grade_level: gradeLevel, stream: 'science' })} className="text-emerald-700 dark:text-emerald-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">វិទ្យាសាស្ត្រ {countForGrade(gradeLevel, 'science')}</button>
+                      <button type="button" onClick={() => openStudentList({ grade_level: gradeLevel, stream: 'social' })} className="text-violet-700 dark:text-violet-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">សង្គម {countForGrade(gradeLevel, 'social_science')}</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -334,19 +397,13 @@ const Dashboard = () => {
         <div className="bg-white dark:bg-[#1e293b] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <h4 className="text-[14px] font-bold text-slate-900 dark:text-white mb-4">កម្រិតថ្នាក់</h4>
           <div className="space-y-2 text-[13px]">
-            {[
-              { label: 'ថ្នាក់ទី ១០', value: 310, color: 'blue' },
-              { label: 'ថ្នាក់ទី ១១', value: 280, color: 'violet' },
-              { label: 'ថ្នាក់ទី ១២', value: 260, color: 'amber' },
-            ].map((g, idx) => (
-              <div
-                key={idx}
-                className="flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800"
-              >
-                <span className={`font-semibold ${COLORS[g.color].text}`}>{g.label}</span>
-                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">{g.value}</span>
-              </div>
+            {gradeStats.map((g, idx) => (
+              <button type="button" key={g.grade_level ?? 'unassigned'} onClick={() => g.grade_level && openStudentList({ grade_level: g.grade_level })} disabled={!g.grade_level} className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default">
+                <span className={`font-semibold ${COLORS[['blue', 'violet', 'amber'][idx % 3]].text}`}>{g.grade_level ? `ថ្នាក់ទី ${g.grade_level}` : 'មិនទាន់កំណត់ថ្នាក់'}</span>
+                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">{g.total}</span>
+              </button>
             ))}
+            {gradeStats.length === 0 && <p className="text-xs text-slate-400">មិនទាន់មានទិន្នន័យសិស្ស</p>}
           </div>
         </div>
 
@@ -354,11 +411,7 @@ const Dashboard = () => {
         <div className="bg-white dark:bg-[#1e293b] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <h4 className="text-[14px] font-bold text-slate-900 dark:text-white mb-4">គ្រូបង្រៀន</h4>
           <div className="space-y-2 text-[13px]">
-            {[
-              { label: 'ក្របខណ្ឌរដ្ឋ', value: 38, color: 'emerald' },
-              { label: 'កិច្ចសន្យា',   value: 7,  color: 'blue' },
-              { label: 'បន្ទុកថ្នាក់',   value: 24, color: 'amber' },
-            ].map((t, idx) => (
+            {teacherRows.map((t, idx) => (
               <div
                 key={idx}
                 className="flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800"
@@ -389,22 +442,19 @@ const Dashboard = () => {
             </button>
           </div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {(recentActivities.length > 0
-              ? recentActivities.map((act) => ({
-                  time: act.created_at
-                    ? new Date(act.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                    : 'ឥឡូវនេះ',
-                  user: act.causer_name || act.user?.name || act.user_name || 'Admin',
-                  action: act.description || act.action || 'សកម្មភាពប្រព័ន្ធ',
-                  badge: act.log_name || 'System',
-                  badgeColor: 'blue',
-                }))
-              : [
-                  { time: '10 នាទីមុន', user: 'Admin Sokchea',        action: 'បញ្ចូលពិន្ទុ ថ្នាក់ 12A គណិតវិទ្យា',       badge: 'Grades',     badgeColor: 'blue' },
-                  { time: '25 នាទីមុន', user: 'លោកគ្រូ សុភា',         action: 'កត់ត្រាវត្តមាន 11B (34/35)',            badge: 'Attendance', badgeColor: 'emerald' },
-                  { time: '1 ម៉ោងមុន',  user: 'ការិយាល័យសិក្សា',       action: 'ចុះឈ្មោះសិស្សថ្មី 3 នាក់ ថ្នាក់ 10C',    badge: 'Students',   badgeColor: 'violet' },
-                ]
-            ).map((act, idx) => {
+            {recentActivities.length === 0 && !loading && (
+              <p className="py-6 text-center text-sm text-slate-400">មិនទាន់មានសកម្មភាពថ្មីៗទេ</p>
+            )}
+            {recentActivities.length > 0 && recentActivities.map((rawActivity, idx) => {
+              const act = {
+                time: rawActivity.created_at
+                  ? new Date(rawActivity.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+                  : '',
+                user: typeof rawActivity.user === 'string' ? rawActivity.user : (rawActivity.causer_name || rawActivity.user?.name || rawActivity.user_name || '—'),
+                action: rawActivity.description || rawActivity.action || '—',
+                badge: rawActivity.log_name || 'System',
+                badgeColor: rawActivity.log_name === 'Attendance' ? 'emerald' : rawActivity.log_name === 'Students' ? 'violet' : 'blue',
+              };
               const c = COLORS[act.badgeColor] || COLORS.blue;
               return (
                 <div key={idx} className="py-3 flex items-start justify-between gap-3 text-[13px]">
@@ -444,26 +494,7 @@ const Dashboard = () => {
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="space-y-3 text-[13px]">
-            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="font-bold text-blue-600 dark:text-blue-400">ប្រឡងឆមាសលើកទី ១</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium bg-white dark:bg-slate-800 px-2 py-0.5 rounded shadow-sm border border-slate-200 dark:border-slate-700">15-18 ធ្នូ</span>
-              </div>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                សម្រាប់សិស្សថ្នាក់ទី ១០ ដល់ ១២ ចាប់ពីថ្ងៃទី ១៥ ធ្នូ។
-              </p>
-            </div>
-            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
-              <div className="flex justify-between items-center mb-1.5">
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">សាលាបៃតង</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium bg-white dark:bg-slate-800 px-2 py-0.5 rounded shadow-sm border border-slate-200 dark:border-slate-700">ចុងសប្តាហ៍</span>
-              </div>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                សកម្មភាពដាំដើមឈើ និងសម្អាតបរិវេណសាលា។
-              </p>
-            </div>
-          </div>
+          <p className="py-8 text-center text-sm text-slate-400">មិនទាន់មានដំណឹងថ្មីៗទេ</p>
         </div>
       </div>
     </div>
