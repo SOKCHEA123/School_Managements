@@ -517,7 +517,7 @@ const Dashboard = () => {
           {gradeStats.length === 0 ? (
             <p className="text-[13px] text-slate-400">មិនទាន់មានទិន្នន័យសិស្ស</p>
           ) : (
-            <p className="text-[13.5px] leading-loose text-slate-600 dark:text-slate-300">
+            <div className="text-[13.5px] leading-loose text-slate-600 dark:text-slate-300">
               {gradeStats.map((g, idx) => {
                 const c = COLORS[['blue', 'violet', 'amber'][idx % 3]];
                 const label = g.grade_level ? `ថ្នាក់ទី ${g.grade_level}` : 'មិនទាន់កំណត់ថ្នាក់';
@@ -542,14 +542,14 @@ const Dashboard = () => {
                   </span>
                 );
               })}
-            </p>
+            </div>
           )}
         </div>
 
         {/* Teachers */}
         <div className={`${cardClass} p-5`}>
           <h4 className={`${sectionTitleClass} mb-3`}>គ្រូបង្រៀន</h4>
-          <p className="text-[13.5px] leading-loose text-slate-600 dark:text-slate-300">
+          <div className="text-[13.5px] leading-loose text-slate-600 dark:text-slate-300">
             {teacherRows.map((t, idx) => (
               <span key={idx}>
                 <span className={`font-semibold ${COLORS[t.color].text}`}>{t.label}</span>{' '}
@@ -559,7 +559,7 @@ const Dashboard = () => {
                 )}
               </span>
             ))}
-          </p>
+          </div>
         </div>
       </div>
 
