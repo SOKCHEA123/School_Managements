@@ -513,46 +513,53 @@ const Dashboard = () => {
 
         {/* Grades */}
         <div className={`${cardClass} p-5`}>
-          <h4 className={`${sectionTitleClass} mb-4`}>កម្រិតថ្នាក់</h4>
-          <div className="space-y-2 text-[13px]">
-            {gradeStats.map((g, idx) => (
-              <button
-                type="button"
-                key={g.grade_level ?? 'unassigned'}
-                onClick={() => g.grade_level && openStudentList({ grade_level: g.grade_level })}
-                disabled={!g.grade_level}
-                className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default"
-              >
-                <span className={`font-semibold ${COLORS[['blue', 'violet', 'amber'][idx % 3]].text}`}>
-                  {g.grade_level ? `ថ្នាក់ទី ${g.grade_level}` : 'មិនទាន់កំណត់ថ្នាក់'}
-                </span>
-                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">
-                  {g.total}
-                </span>
-              </button>
-            ))}
-            {gradeStats.length === 0 && (
-              <p className="text-xs text-slate-400">មិនទាន់មានទិន្នន័យសិស្ស</p>
-            )}
-          </div>
+          <h4 className={`${sectionTitleClass} mb-3`}>កម្រិតថ្នាក់</h4>
+          {gradeStats.length === 0 ? (
+            <p className="text-[13px] text-slate-400">មិនទាន់មានទិន្នន័យសិស្ស</p>
+          ) : (
+            <p className="text-[13.5px] leading-loose text-slate-600 dark:text-slate-300">
+              {gradeStats.map((g, idx) => {
+                const c = COLORS[['blue', 'violet', 'amber'][idx % 3]];
+                const label = g.grade_level ? `ថ្នាក់ទី ${g.grade_level}` : 'មិនទាន់កំណត់ថ្នាក់';
+
+                return (
+                  <span key={g.grade_level ?? 'unassigned'}>
+                    {g.grade_level ? (
+                      <button
+                        type="button"
+                        onClick={() => openStudentList({ grade_level: g.grade_level })}
+                        className={`font-semibold ${c.text} hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
+                      >
+                        {label}
+                      </button>
+                    ) : (
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+                    )}{' '}
+                    <span className="font-bold text-slate-900 dark:text-white">{g.total} នាក់</span>
+                    {idx < gradeStats.length - 1 && (
+                      <span className="text-slate-300 dark:text-slate-600"> · </span>
+                    )}
+                  </span>
+                );
+              })}
+            </p>
+          )}
         </div>
 
         {/* Teachers */}
         <div className={`${cardClass} p-5`}>
-          <h4 className={`${sectionTitleClass} mb-4`}>គ្រូបង្រៀន</h4>
-          <div className="space-y-2 text-[13px]">
+          <h4 className={`${sectionTitleClass} mb-3`}>គ្រូបង្រៀន</h4>
+          <p className="text-[13.5px] leading-loose text-slate-600 dark:text-slate-300">
             {teacherRows.map((t, idx) => (
-              <div
-                key={idx}
-                className="flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800"
-              >
-                <span className={`font-semibold ${COLORS[t.color].text}`}>{t.label}</span>
-                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">
-                  {t.value}
-                </span>
-              </div>
+              <span key={idx}>
+                <span className={`font-semibold ${COLORS[t.color].text}`}>{t.label}</span>{' '}
+                <span className="font-bold text-slate-900 dark:text-white">{t.value} នាក់</span>
+                {idx < teacherRows.length - 1 && (
+                  <span className="text-slate-300 dark:text-slate-600"> · </span>
+                )}
+              </span>
             ))}
-          </div>
+          </p>
         </div>
       </div>
 
