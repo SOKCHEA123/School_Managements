@@ -10,7 +10,7 @@ import {
   Clock,
   Megaphone,
   TrendingUp,
-  Activity
+  LayoutDashboard,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -25,13 +25,48 @@ import { dashboardService } from '../../services';
 
 // Explicit color maps so Tailwind can detect classes at build time
 const COLORS = {
-  emerald: { text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/10', border: 'border-emerald-100 dark:border-emerald-500/20', dot: 'bg-emerald-500' },
-  blue:    { text: 'text-blue-600 dark:text-blue-400',       bg: 'bg-blue-50 dark:bg-blue-500/10',       border: 'border-blue-100 dark:border-blue-500/20',       dot: 'bg-blue-500' },
-  violet:  { text: 'text-violet-600 dark:text-violet-400',   bg: 'bg-violet-50 dark:bg-violet-500/10',   border: 'border-violet-100 dark:border-violet-500/20',   dot: 'bg-violet-500' },
-  amber:   { text: 'text-amber-600 dark:text-amber-400',     bg: 'bg-amber-50 dark:bg-amber-500/10',     border: 'border-amber-100 dark:border-amber-500/20',     dot: 'bg-amber-500' },
-  rose:    { text: 'text-rose-600 dark:text-rose-400',       bg: 'bg-rose-50 dark:bg-rose-500/10',       border: 'border-rose-100 dark:border-rose-500/20',       dot: 'bg-rose-500' },
-  slate:   { text: 'text-slate-600 dark:text-slate-400',     bg: 'bg-slate-50 dark:bg-slate-500/10',     border: 'border-slate-200 dark:border-slate-700',        dot: 'bg-slate-500' },
+  emerald: {
+    text: 'text-emerald-600 dark:text-emerald-400',
+    bg: 'bg-emerald-50 dark:bg-emerald-500/10',
+    border: 'border-emerald-100 dark:border-emerald-500/20',
+    dot: 'bg-emerald-500',
+  },
+  blue: {
+    text: 'text-blue-600 dark:text-blue-400',
+    bg: 'bg-blue-50 dark:bg-blue-500/10',
+    border: 'border-blue-100 dark:border-blue-500/20',
+    dot: 'bg-blue-500',
+  },
+  violet: {
+    text: 'text-violet-600 dark:text-violet-400',
+    bg: 'bg-violet-50 dark:bg-violet-500/10',
+    border: 'border-violet-100 dark:border-violet-500/20',
+    dot: 'bg-violet-500',
+  },
+  amber: {
+    text: 'text-amber-600 dark:text-amber-400',
+    bg: 'bg-amber-50 dark:bg-amber-500/10',
+    border: 'border-amber-100 dark:border-amber-500/20',
+    dot: 'bg-amber-500',
+  },
+  rose: {
+    text: 'text-rose-600 dark:text-rose-400',
+    bg: 'bg-rose-50 dark:bg-rose-500/10',
+    border: 'border-rose-100 dark:border-rose-500/20',
+    dot: 'bg-rose-500',
+  },
+  slate: {
+    text: 'text-slate-600 dark:text-slate-400',
+    bg: 'bg-slate-50 dark:bg-slate-500/10',
+    border: 'border-slate-200 dark:border-slate-700',
+    dot: 'bg-slate-500',
+  },
 };
+
+// កាតស្ទើរដូច StudentStatsCards
+const cardClass =
+  'bg-white dark:bg-[#1e293b] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200';
+const sectionTitleClass = 'text-[15px] font-bold text-slate-900 dark:text-white';
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -47,20 +82,26 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [overviewRes, studentRes, teacherRes, attendanceRes, activitiesRes] = await Promise.allSettled([
-          dashboardService.getOverview(),
-          dashboardService.getStudentStatistics(),
-          dashboardService.getTeacherStatistics(),
-          dashboardService.getAttendanceStatistics(),
-          dashboardService.getRecentActivities(),
-        ]);
-        setApiError([overviewRes, studentRes, teacherRes, attendanceRes, activitiesRes]
-          .some((result) => result.status === 'rejected'));
+        const [overviewRes, studentRes, teacherRes, attendanceRes, activitiesRes] =
+          await Promise.allSettled([
+            dashboardService.getOverview(),
+            dashboardService.getStudentStatistics(),
+            dashboardService.getTeacherStatistics(),
+            dashboardService.getAttendanceStatistics(),
+            dashboardService.getRecentActivities(),
+          ]);
+        setApiError(
+          [overviewRes, studentRes, teacherRes, attendanceRes, activitiesRes].some(
+            (result) => result.status === 'rejected'
+          )
+        );
 
         if (overviewRes.status === 'fulfilled' && overviewRes.value) {
           const overview = overviewRes.value?.data || overviewRes.value;
           setStats(overview?.summary || {});
-          setGrowthData(Array.isArray(overview?.chart_student_growth) ? overview.chart_student_growth : []);
+          setGrowthData(
+            Array.isArray(overview?.chart_student_growth) ? overview.chart_student_growth : []
+          );
         }
 
         if (studentRes.status === 'fulfilled' && studentRes.value) {
@@ -85,7 +126,7 @@ const Dashboard = () => {
 
         if (activitiesRes.status === 'fulfilled' && activitiesRes.value) {
           const actData = activitiesRes.value?.data || activitiesRes.value;
-          const activities = Array.isArray(actData) ? actData : (actData?.activities || []);
+          const activities = Array.isArray(actData) ? actData : actData?.activities || [];
           setRecentActivities(activities.slice(0, 5));
         }
       } catch {
@@ -106,10 +147,30 @@ const Dashboard = () => {
   }
 
   const statCards = [
-    { label: 'សិស្សសរុប', sublabel: 'Total Students', value: stats.total_students ?? studentStats.total_students ?? 0, icon: Users, color: 'emerald' },
-    { label: 'គ្រូបង្រៀន', sublabel: 'Total Teachers', value: stats.total_teachers ?? teacherStats.total_teachers ?? 0, icon: GraduationCap, color: 'blue' },
-    { label: 'ថ្នាក់រៀន', sublabel: 'Classrooms', value: stats.total_classrooms ?? 0, icon: School, color: 'violet' },
-    { label: 'អត្រាវត្តមាន', sublabel: 'Attendance Rate', value: `${stats.attendance_rate ?? 0}%`, icon: CalendarCheck, color: 'amber' },
+    {
+      label: 'សិស្សសរុប',
+      value: stats.total_students ?? studentStats.total_students ?? 0,
+      icon: Users,
+      color: 'blue',
+    },
+    {
+      label: 'គ្រូបង្រៀន',
+      value: stats.total_teachers ?? teacherStats.total_teachers ?? 0,
+      icon: GraduationCap,
+      color: 'violet',
+    },
+    {
+      label: 'ថ្នាក់រៀន',
+      value: stats.total_classrooms ?? 0,
+      icon: School,
+      color: 'amber',
+    },
+    {
+      label: 'អត្រាវត្តមាន',
+      value: `${stats.attendance_rate ?? 0}%`,
+      icon: CalendarCheck,
+      color: 'emerald',
+    },
   ];
 
   const attendanceItems = [
@@ -125,15 +186,21 @@ const Dashboard = () => {
   const malePercent = genderTotal > 0 ? (maleStudents / genderTotal) * 100 : 0;
   const femalePercent = genderTotal > 0 ? (femaleStudents / genderTotal) * 100 : 0;
   const gradeStats = Array.isArray(studentStats.by_grade) ? studentStats.by_grade : [];
-  const gradeStreamStats = Array.isArray(studentStats.by_grade_stream) ? studentStats.by_grade_stream : [];
+  const gradeStreamStats = Array.isArray(studentStats.by_grade_stream)
+    ? studentStats.by_grade_stream
+    : [];
   const countForGrade = (gradeLevel, stream = null) => {
     if (!stream) {
-      return Number(gradeStats.find((row) => Number(row.grade_level) === gradeLevel)?.total ?? 0);
+      return Number(
+        gradeStats.find((row) => Number(row.grade_level) === gradeLevel)?.total ?? 0
+      );
     }
 
     return gradeStreamStats
       .filter((row) => {
-        const rowStream = ['social', 'social-science', 'social_science'].includes(String(row.stream).toLowerCase())
+        const rowStream = ['social', 'social-science', 'social_science'].includes(
+          String(row.stream).toLowerCase()
+        )
           ? 'social_science'
           : String(row.stream).toLowerCase();
         return Number(row.grade_level) === gradeLevel && rowStream === stream;
@@ -152,88 +219,86 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="space-y-6 min-h-full bg-slate-50 dark:bg-[#0b1120] text-slate-700 dark:text-slate-300 font-khmer transition-colors duration-200">
-
+    <div className="space-y-6 font-khmer transition-colors duration-200">
       {apiError && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-          ទិន្នន័យខ្លះមិនអាចទាញយកពី API បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយផ្ទុកទំព័រឡើងវិញ។
+        <div className="p-4 rounded-xl text-[13px] font-semibold flex items-center gap-2 animate-fade-in bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
+          ⚠️ ទិន្នន័យខ្លះមិនអាចទាញយកពី API បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយផ្ទុកទំព័រឡើងវិញ។
         </div>
       )}
 
-      {/* Header */}
-      <div className="rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 transition-all">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <p className="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-blue-500" />
+      {/* ===== Header ===== */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3">
+            <span className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-500 dark:text-blue-400 shadow-sm border border-blue-100 dark:border-blue-500/20">
+              <LayoutDashboard
+                className="w-5 h-5 drop-shadow-[0_0_6px_rgba(59,130,246,0.5)]"
+                strokeWidth={2}
+              />
+            </span>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white leading-tight">
               ផ្ទាំងគ្រប់គ្រង
-            </p>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight">
-              សូមស្វាគមន៍, {user?.name || user?.username || 'Admin'}
             </h1>
-            <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1.5">
-              វិទ្យាល័យ ហ៊ុន សែន ស្នួល · ឆ្នាំសិក្សា ២០២៥-២០២៦
-            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={() => navigate('/students')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              បន្ថែមសិស្ស
-            </button>
-            <button
-              onClick={() => navigate('/grades')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold bg-white dark:bg-[#0f172a] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-[#1a2438] transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer"
-            >
-              <ArrowUpRight className="w-4 h-4 text-violet-500" />
-              បញ្ចូលពិន្ទុ
-            </button>
-            <button
-              onClick={() => navigate('/attendance')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm hover:shadow-md active:scale-95 cursor-pointer"
-            >
-              <CalendarCheck className="w-4 h-4" />
-              កត់ត្រាវត្តមាន
-            </button>
-          </div>
+          <p className="text-[14px] text-slate-500 dark:text-slate-400 mt-2">
+            សូមស្វាគមន៍, {user?.name || user?.username || 'Admin'} · វិទ្យាល័យ ហ៊ុន សែន ស្នួល
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => navigate('/attendance')}
+            className="px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl text-[14px] font-semibold shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer transition-all"
+          >
+            <CalendarCheck className="w-4 h-4" strokeWidth={2} />
+            <span className="hidden sm:inline">កត់ត្រាវត្តមាន</span>
+          </button>
+
+          <button
+            onClick={() => navigate('/grades')}
+            className="px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-[14px] font-semibold shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer transition-all"
+          >
+            <ArrowUpRight className="w-4 h-4 text-violet-500" strokeWidth={2} />
+            <span className="hidden sm:inline">បញ្ចូលពិន្ទុ</span>
+          </button>
+
+          <button
+            onClick={() => navigate('/students')}
+            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[14px] font-semibold shadow-sm hover:shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer transition-all"
+          >
+            <Plus className="w-4 h-4" strokeWidth={2.5} />
+            <span>បន្ថែមសិស្ស</span>
+          </button>
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* ===== KPI Cards ===== */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card, idx) => {
           const Icon = card.icon;
           const c = COLORS[card.color];
-          const cardContent = (
-            <>
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <h4 className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{card.label}</h4>
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{card.sublabel}</p>
+
+          const content = (
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[12px] font-medium text-slate-500 dark:text-slate-400">
+                  {card.label}
                 </div>
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${c.bg} ${c.border}`}>
-                  <Icon className={`w-4.5 h-4.5 ${c.text}`} />
-                </div>
-              </div>
-              <div className="flex items-end justify-between mt-2">
-                <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
                   {loading ? (
                     <span className="inline-block w-12 h-7 bg-slate-200 dark:bg-slate-700 rounded animate-pulse" />
                   ) : (
                     card.value
                   )}
-                </h2>
-                {card.trend && (
-                  <span className="flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-500/10">
-                    {card.trend}
-                  </span>
-                )}
+                </div>
               </div>
-            </>
+              <div
+                className={`w-10 h-10 rounded-xl ${c.bg} ${c.text} flex items-center justify-center shrink-0`}
+              >
+                <Icon className="w-5 h-5" />
+              </div>
+            </div>
           );
-          const cardClassName = "w-full text-left bg-white dark:bg-[#1e293b] p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all";
 
           return idx === 0 ? (
             <button
@@ -241,26 +306,28 @@ const Dashboard = () => {
               type="button"
               onClick={() => openStudentList()}
               aria-label="បើកបញ្ជីសិស្សទាំងអស់"
-              className={`${cardClassName} cursor-pointer hover:border-blue-300 dark:hover:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
+              className={`${cardClass} p-4 text-left cursor-pointer hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500`}
             >
-              {cardContent}
+              {content}
             </button>
           ) : (
-            <div key={idx} className={cardClassName}>
-              {cardContent}
+            <div key={idx} className={`${cardClass} p-4`}>
+              {content}
             </div>
           );
         })}
       </div>
 
-      {/* Chart + Attendance */}
+      {/* ===== Chart + Attendance ===== */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Chart */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#1e293b] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+        <div className={`lg:col-span-2 ${cardClass} p-5`}>
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-[15px] font-bold text-slate-900 dark:text-white">សិស្សចុះឈ្មោះថ្មីប្រចាំខែ</h3>
-              <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">រាប់តាមកាលបរិច្ឆេទបង្កើតកំណត់ត្រាសិស្ស</p>
+              <h3 className={sectionTitleClass}>សិស្សចុះឈ្មោះថ្មីប្រចាំខែ</h3>
+              <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">
+                រាប់តាមកាលបរិច្ឆេទបង្កើតកំណត់ត្រាសិស្ស
+              </p>
             </div>
             <span className="flex items-center gap-1 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-md text-[12px] font-semibold border border-emerald-100 dark:border-emerald-500/20">
               <TrendingUp className="w-3.5 h-3.5" />
@@ -276,7 +343,12 @@ const Dashboard = () => {
                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#64748b" opacity={0.12} />
+                <CartesianGrid
+                  strokeDasharray="4 4"
+                  vertical={false}
+                  stroke="#64748b"
+                  opacity={0.12}
+                />
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 11, fill: '#94a3b8', fontFamily: 'Kantumruy Pro' }}
@@ -312,9 +384,9 @@ const Dashboard = () => {
         </div>
 
         {/* Attendance */}
-        <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+        <div className={`${cardClass} p-5 flex flex-col justify-between`}>
           <div>
-            <h3 className="text-[15px] font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <h3 className={`${sectionTitleClass} mb-4 flex items-center gap-2`}>
               <CalendarCheck className="w-4 h-4 text-amber-500" />
               វត្តមានថ្ងៃនេះ
             </h3>
@@ -338,7 +410,7 @@ const Dashboard = () => {
           </div>
           <button
             onClick={() => navigate('/attendance')}
-            className="w-full mt-4 py-2.5 bg-slate-50 dark:bg-[#0f172a] hover:bg-slate-100 dark:hover:bg-[#1a2438] text-slate-700 dark:text-slate-200 rounded-xl text-[13px] font-semibold transition-all border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+            className="w-full mt-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-[14px] font-medium transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
           >
             ពិនិត្យលម្អិត
             <ArrowUpRight className="w-4 h-4" />
@@ -346,45 +418,91 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* ===== Summary Cards ===== */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Gender */}
-        <div className="bg-white dark:bg-[#1e293b] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h4 className="text-[14px] font-bold text-slate-900 dark:text-white mb-4">ស្ថិតិសិស្ស</h4>
+        <div className={`${cardClass} p-5`}>
+          <h4 className={`${sectionTitleClass} mb-4`}>ស្ថិតិសិស្ស</h4>
           <div className="space-y-3">
             <div className="flex justify-between text-[13px] mb-1.5">
-              <button type="button" onClick={() => openStudentList({ gender: 'M' })} className="text-blue-600 dark:text-blue-400 font-semibold flex items-center gap-1.5 rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+              <button
+                type="button"
+                onClick={() => openStudentList({ gender: 'M' })}
+                className="text-blue-600 dark:text-blue-400 font-semibold flex items-center gap-1.5 rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                ប្រុស {maleStudents}</button>
-              <button type="button" onClick={() => openStudentList({ gender: 'F' })} className="text-pink-600 dark:text-pink-400 font-semibold flex items-center gap-1.5 rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500">
-                <span className="w-2.5 h-2.5 rounded-full bg-pink-500" />
-                ស្រី {femaleStudents}</button>
+                ប្រុស {maleStudents}
+              </button>
+              <button
+                type="button"
+                onClick={() => openStudentList({ gender: 'F' })}
+                className="text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-1.5 rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                ស្រី {femaleStudents}
+              </button>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden flex">
               <div className="bg-blue-500 h-full" style={{ width: `${malePercent}%` }} />
-              <div className="bg-pink-500 h-full" style={{ width: `${femalePercent}%` }} />
+              <div className="bg-rose-500 h-full" style={{ width: `${femalePercent}%` }} />
             </div>
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">បែងចែកតាមកម្រិតសិក្សា</p>
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                បែងចែកតាមកម្រិតសិក្សា
+              </p>
               <div className="grid grid-cols-3 gap-2">
                 {[7, 8, 10].map((gradeLevel) => (
-                  <button type="button" key={gradeLevel} onClick={() => openStudentList({ grade_level: gradeLevel })} className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 px-2 py-1.5 text-[11px] dark:bg-slate-900/60 hover:bg-blue-50 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                  <button
+                    type="button"
+                    key={gradeLevel}
+                    onClick={() => openStudentList({ grade_level: gradeLevel })}
+                    className="flex items-center justify-between gap-1 rounded-lg bg-slate-50 px-2 py-1.5 text-[11px] dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  >
                     <span className="text-slate-500 dark:text-slate-400">ទូទៅ {gradeLevel}</span>
-                    <span className="font-bold text-slate-800 dark:text-slate-100">{countForGrade(gradeLevel)}</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100">
+                      {countForGrade(gradeLevel)}
+                    </span>
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => openStudentList({ grade_level: 9 })} className="w-full flex items-center justify-between rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] dark:bg-violet-500/10 hover:bg-violet-100 dark:hover:bg-violet-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
-                <span className="font-semibold text-violet-700 dark:text-violet-300">ឌីប្លូម ថ្នាក់ទី ៩</span>
-                <span className="font-bold text-violet-800 dark:text-violet-200">{countForGrade(9)}</span>
+              <button
+                type="button"
+                onClick={() => openStudentList({ grade_level: 9 })}
+                className="w-full flex items-center justify-between rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/20 hover:bg-violet-100 dark:hover:bg-violet-500/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              >
+                <span className="font-semibold text-violet-700 dark:text-violet-300">
+                  ឌីប្លូម ថ្នាក់ទី ៩
+                </span>
+                <span className="font-bold text-violet-800 dark:text-violet-200">
+                  {countForGrade(9)}
+                </span>
               </button>
               <div className="grid grid-cols-2 gap-2">
                 {[11, 12].map((gradeLevel) => (
-                  <div key={gradeLevel} className="rounded-lg border border-slate-100 px-2 py-1.5 dark:border-slate-800">
-                    <div className="mb-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">ថ្នាក់ទី {gradeLevel}</div>
+                  <div
+                    key={gradeLevel}
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 px-2 py-1.5"
+                  >
+                    <div className="mb-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      ថ្នាក់ទី {gradeLevel}
+                    </div>
                     <div className="flex justify-between gap-1 text-[10px]">
-                      <button type="button" onClick={() => openStudentList({ grade_level: gradeLevel, stream: 'science' })} className="text-emerald-700 dark:text-emerald-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">វិទ្យាសាស្ត្រ {countForGrade(gradeLevel, 'science')}</button>
-                      <button type="button" onClick={() => openStudentList({ grade_level: gradeLevel, stream: 'social' })} className="text-violet-700 dark:text-violet-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">សង្គម {countForGrade(gradeLevel, 'social_science')}</button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openStudentList({ grade_level: gradeLevel, stream: 'science' })
+                        }
+                        className="text-emerald-700 dark:text-emerald-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      >
+                        វិទ្យាសាស្ត្រ {countForGrade(gradeLevel, 'science')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openStudentList({ grade_level: gradeLevel, stream: 'social' })}
+                        className="text-violet-700 dark:text-violet-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                      >
+                        សង្គម {countForGrade(gradeLevel, 'social_science')}
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -394,42 +512,56 @@ const Dashboard = () => {
         </div>
 
         {/* Grades */}
-        <div className="bg-white dark:bg-[#1e293b] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h4 className="text-[14px] font-bold text-slate-900 dark:text-white mb-4">កម្រិតថ្នាក់</h4>
+        <div className={`${cardClass} p-5`}>
+          <h4 className={`${sectionTitleClass} mb-4`}>កម្រិតថ្នាក់</h4>
           <div className="space-y-2 text-[13px]">
             {gradeStats.map((g, idx) => (
-              <button type="button" key={g.grade_level ?? 'unassigned'} onClick={() => g.grade_level && openStudentList({ grade_level: g.grade_level })} disabled={!g.grade_level} className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default">
-                <span className={`font-semibold ${COLORS[['blue', 'violet', 'amber'][idx % 3]].text}`}>{g.grade_level ? `ថ្នាក់ទី ${g.grade_level}` : 'មិនទាន់កំណត់ថ្នាក់'}</span>
-                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">{g.total}</span>
+              <button
+                type="button"
+                key={g.grade_level ?? 'unassigned'}
+                onClick={() => g.grade_level && openStudentList({ grade_level: g.grade_level })}
+                disabled={!g.grade_level}
+                className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default"
+              >
+                <span className={`font-semibold ${COLORS[['blue', 'violet', 'amber'][idx % 3]].text}`}>
+                  {g.grade_level ? `ថ្នាក់ទី ${g.grade_level}` : 'មិនទាន់កំណត់ថ្នាក់'}
+                </span>
+                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">
+                  {g.total}
+                </span>
               </button>
             ))}
-            {gradeStats.length === 0 && <p className="text-xs text-slate-400">មិនទាន់មានទិន្នន័យសិស្ស</p>}
+            {gradeStats.length === 0 && (
+              <p className="text-xs text-slate-400">មិនទាន់មានទិន្នន័យសិស្ស</p>
+            )}
           </div>
         </div>
 
         {/* Teachers */}
-        <div className="bg-white dark:bg-[#1e293b] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h4 className="text-[14px] font-bold text-slate-900 dark:text-white mb-4">គ្រូបង្រៀន</h4>
+        <div className={`${cardClass} p-5`}>
+          <h4 className={`${sectionTitleClass} mb-4`}>គ្រូបង្រៀន</h4>
           <div className="space-y-2 text-[13px]">
             {teacherRows.map((t, idx) => (
               <div
                 key={idx}
-                className="flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800"
+                className="flex justify-between items-center px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800"
               >
                 <span className={`font-semibold ${COLORS[t.color].text}`}>{t.label}</span>
-                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">{t.value}</span>
+                <span className="font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shadow-sm">
+                  {t.value}
+                </span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Activities & Announcements */}
+      {/* ===== Activities & Announcements ===== */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Activities */}
-        <div className="bg-white dark:bg-[#1e293b] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className={`${cardClass} p-5`}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className={`${sectionTitleClass} flex items-center gap-2`}>
               <Clock className="w-4 h-4 text-cyan-500" />
               សកម្មភាពថ្មីៗ
             </h3>
@@ -443,47 +575,70 @@ const Dashboard = () => {
           </div>
           <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
             {recentActivities.length === 0 && !loading && (
-              <p className="py-6 text-center text-sm text-slate-400">មិនទាន់មានសកម្មភាពថ្មីៗទេ</p>
+              <p className="py-6 text-center text-sm text-slate-400">
+                មិនទាន់មានសកម្មភាពថ្មីៗទេ
+              </p>
             )}
-            {recentActivities.length > 0 && recentActivities.map((rawActivity, idx) => {
-              const act = {
-                time: rawActivity.created_at
-                  ? new Date(rawActivity.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-                  : '',
-                user: typeof rawActivity.user === 'string' ? rawActivity.user : (rawActivity.causer_name || rawActivity.user?.name || rawActivity.user_name || '—'),
-                action: rawActivity.description || rawActivity.action || '—',
-                badge: rawActivity.log_name || 'System',
-                badgeColor: rawActivity.log_name === 'Attendance' ? 'emerald' : rawActivity.log_name === 'Students' ? 'violet' : 'blue',
-              };
-              const c = COLORS[act.badgeColor] || COLORS.blue;
-              return (
-                <div key={idx} className="py-3 flex items-start justify-between gap-3 text-[13px]">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 text-[12px] font-bold shrink-0">
-                      {act.user.charAt(0)}
+            {recentActivities.length > 0 &&
+              recentActivities.map((rawActivity, idx) => {
+                const act = {
+                  time: rawActivity.created_at
+                    ? new Date(rawActivity.created_at).toLocaleString([], {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : '',
+                  user:
+                    typeof rawActivity.user === 'string'
+                      ? rawActivity.user
+                      : rawActivity.causer_name ||
+                        rawActivity.user?.name ||
+                        rawActivity.user_name ||
+                        '—',
+                  action: rawActivity.description || rawActivity.action || '—',
+                  badge: rawActivity.log_name || 'System',
+                  badgeColor:
+                    rawActivity.log_name === 'Attendance'
+                      ? 'emerald'
+                      : rawActivity.log_name === 'Students'
+                        ? 'violet'
+                        : 'blue',
+                };
+                const c = COLORS[act.badgeColor] || COLORS.blue;
+                return (
+                  <div key={idx} className="py-3 flex items-start justify-between gap-3 text-[13px]">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-500 dark:text-blue-400 flex items-center justify-center text-[12px] font-bold shrink-0">
+                        {act.user.charAt(0)}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-slate-900 dark:text-white">
+                          {act.user}
+                        </div>
+                        <div className="text-slate-500 dark:text-slate-400 mt-0.5">{act.action}</div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-semibold text-slate-900 dark:text-white">{act.user}</div>
-                      <div className="text-slate-500 dark:text-slate-400 mt-0.5">{act.action}</div>
+                    <div className="text-right shrink-0">
+                      <span
+                        className={`inline-block text-[11px] ${c.bg} ${c.text} border ${c.border} px-2 py-0.5 rounded-md font-semibold`}
+                      >
+                        {act.badge}
+                      </span>
+                      <div className="text-[11px] text-slate-400 mt-1.5">{act.time}</div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className={`inline-block text-[11px] ${c.bg} ${c.text} border ${c.border} px-2 py-0.5 rounded-md font-semibold`}>
-                      {act.badge}
-                    </span>
-                    <div className="text-[11px] text-slate-400 mt-1.5">{act.time}</div>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
         </div>
 
         {/* Announcements */}
-        <div className="bg-white dark:bg-[#1e293b] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className={`${cardClass} p-5`}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[15px] font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Megaphone className="w-4 h-4 text-pink-500" />
+            <h3 className={`${sectionTitleClass} flex items-center gap-2`}>
+              <Megaphone className="w-4 h-4 text-rose-500" />
               ដំណឹងសំខាន់ៗ
             </h3>
             <button
