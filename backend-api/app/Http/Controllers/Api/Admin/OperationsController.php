@@ -19,66 +19,213 @@ class OperationsController extends Controller
 
     public function parents(Request $request): JsonResponse
     {
-        $sampleParents = [
-            ['id' => 1, 'name_km' => 'សុខ សម្បត្តិ',      'name_en' => 'Sok Sambath',      'phone' => '012 345 678', 'occupation' => 'កសិករ',         'student_name' => 'សុខ ចាន់ដារ៉ា', 'classroom' => '12A', 'address' => 'ភូមិស្នួល ស្រុកស្នួល'],
-            ['id' => 2, 'name_km' => 'កែវ សុគន្ធា',        'name_en' => 'Keo Sokunthea',    'phone' => '097 888 9999', 'occupation' => 'អាជីវករ',       'student_name' => 'កែវ វិសាល',     'classroom' => '11B', 'address' => 'ផ្សារស្នួល ក្រចេះ'],
-            ['id' => 3, 'name_km' => 'ម៉ៅ វីរៈ',            'name_en' => 'Mao Virak',        'phone' => '088 123 4567', 'occupation' => 'មន្ត្រីរាជការ', 'student_name' => 'ម៉ៅ វណ្ណដា',    'classroom' => '12B', 'address' => 'ស្នួល ក្រចេះ'],
-            ['id' => 4, 'name_km' => 'ហេង ចំរើន',           'name_en' => 'Heng Chamroeun',   'phone' => '011 223 344',  'occupation' => 'គ្រូបង្រៀន',    'student_name' => 'ហេង សុជាតា',    'classroom' => '10C', 'address' => 'ឃុំស្នួល ស្រុកស្នួល'],
-            ['id' => 5, 'name_km' => 'ចាន់ ឌីណា',           'name_en' => 'Chan Dina',        'phone' => '016 556 677',  'occupation' => 'ពាណិជ្ជករ',     'student_name' => 'ចាន់ ស្រីនាង',  'classroom' => '10B', 'address' => 'ស្រុកស្នួល ក្រចេះ'],
-        ];
-        return response()->json(['total' => count($sampleParents), 'data' => $sampleParents]);
+        $this->ensureParentTableExists();
+        $this->seedParentsFromStudents();
+
+        $query = DB::table('parents as p')
+            ->leftJoin('students as s', 's.id', '=', 'p.student_id')
+            ->leftJoin('classrooms as c', 'c.id', '=', 's.classroom_id')
+            ->select(
+                'p.*',
+                's.full_name_km as student_name',
+                's.student_code as student_code',
+                'c.name as classroom'
+            );
+
+        if ($request->filled('search')) {
+            $search = '%' . $request->input('search') . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('p.name_km', 'like', $search)
+                    ->orWhere('p.name_en', 'like', $search)
+                    ->orWhere('p.phone', 'like', $search)
+                    ->orWhere('s.full_name_km', 'like', $search)
+                    ->orWhere('p.occupation', 'like', $search);
+            });
+        }
+
+        if ($request->filled('classroom_id')) {
+            $query->where('s.classroom_id', $request->input('classroom_id'));
+        }
+        if ($request->filled('relationship')) {
+            $query->where('p.relationship', $request->input('relationship'));
+        }
+        if ($request->filled('status')) {
+            $query->where('p.status', $request->input('status'));
+        }
+
+        $parents = $query->orderBy('p.id', 'desc')->get();
+
+        return response()->json([
+            'total' => $parents->count(),
+            'data'  => $parents,
+        ]);
     }
 
     public function storeParent(Request $request): JsonResponse
     {
-        $name_km = $request->input('name_km') ?? $request->input('name') ?? 'អាណាព្យាបាល';
-        $name_en = $request->input('name_en');
-        $phone = $request->input('phone', '012 000 000');
-        $occupation = $request->input('occupation', 'កសិករ');
-        $student_name = $request->input('student_name', 'សិស្ស');
-        $classroom = $request->input('classroom', '12A');
-        $address = $request->input('address', 'ស្រុកស្នួល ក្រចេះ');
+        $this->ensureParentTableExists();
 
-        $data = [
-            'id' => rand(10, 999),
-            'name_km' => $name_km,
-            'name_en' => $name_en,
-            'phone' => $phone,
-            'occupation' => $occupation,
-            'student_name' => $student_name,
-            'classroom' => $classroom,
-            'address' => $address,
-        ];
+        $validated = $request->validate([
+            'name_km'      => 'required|string|max:255',
+            'name_en'      => 'nullable|string|max:255',
+            'relationship' => 'nullable|string|max:50',
+            'phone'        => 'nullable|string|max:50',
+            'occupation'   => 'nullable|string|max:255',
+            'address'      => 'nullable|string|max:255',
+            'status'       => 'nullable|string|max:50',
+            'student_id'   => 'nullable|integer',
+        ]);
+
+        $validated['name_km'] = $validated['name_km'] ?? ($request->input('name') ?? 'អាណាព្យាបាល');
+        $validated['relationship'] = $validated['relationship'] ?? 'guardian';
+        $validated['status'] = $validated['status'] ?? 'active';
+        $validated['created_at'] = now();
+        $validated['updated_at'] = now();
+
+        if (empty($validated['student_id'])) {
+            $validated['student_id'] = null;
+        }
+
+        $id = DB::table('parents')->insertGetId($validated);
+
         return response()->json([
             'message' => 'បានរក្សាទុកព័ត៌មានអាណាព្យាបាលដោយជោគជ័យ',
-            'data'    => $data,
+            'data'    => DB::table('parents')->where('id', $id)->first(),
         ], 201);
     }
 
     public function showParent(Request $request, $id): JsonResponse
     {
-        return response()->json([
-            'id' => $id, 'name_km' => 'សុខ សម្បត្តិ', 'name_en' => 'Sok Sambath',
-            'phone' => '012 345 678', 'occupation' => 'កសិករ',
-            'student_name' => 'សុខ ចាន់ដារ៉ា', 'classroom' => '12A', 'address' => 'ភូមិស្នួល',
-        ]);
+        $this->ensureParentTableExists();
+
+        $parent = DB::table('parents as p')
+            ->leftJoin('students as s', 's.id', '=', 'p.student_id')
+            ->leftJoin('classrooms as c', 'c.id', '=', 's.classroom_id')
+            ->select('p.*', 's.full_name_km as student_name', 's.student_code as student_code', 'c.name as classroom')
+            ->where('p.id', $id)
+            ->first();
+
+        if (!$parent) {
+            return response()->json(['message' => 'រកមិនឃើញអាណាព្យាបាល'], 404);
+        }
+
+        return response()->json($parent);
     }
 
     public function updateParent(Request $request, $id): JsonResponse
     {
+        $this->ensureParentTableExists();
+
         $validated = $request->validate([
             'name_km'      => 'sometimes|string|max:255',
             'name_en'      => 'nullable|string|max:255',
-            'phone'        => 'sometimes|string|max:50',
+            'relationship' => 'nullable|string|max:50',
+            'phone'        => 'nullable|string|max:50',
             'occupation'   => 'nullable|string|max:255',
             'address'      => 'nullable|string|max:255',
+            'status'       => 'nullable|string|max:50',
+            'student_id'   => 'nullable|integer',
         ]);
-        return response()->json(['message' => 'បានធ្វើបច្ចុប្បន្នភាពអាណាព្យាបាលដោយជោគជ័យ', 'data' => array_merge(['id' => $id], $validated)]);
+
+        if (empty($validated['student_id'])) {
+            $validated['student_id'] = null;
+        }
+        $validated['updated_at'] = now();
+
+        DB::table('parents')->where('id', $id)->update($validated);
+
+        return response()->json([
+            'message' => 'បានធ្វើបច្ចុប្បន្នភាពអាណាព្យាបាលដោយជោគជ័យ',
+            'data'    => DB::table('parents')->where('id', $id)->first(),
+        ]);
     }
 
     public function destroyParent(Request $request, $id): JsonResponse
     {
+        $this->ensureParentTableExists();
+        DB::table('parents')->where('id', $id)->delete();
+
         return response()->json(['message' => 'បានលុបព័ត៌មានអាណាព្យាបាលដោយជោគជ័យ']);
+    }
+
+    protected function ensureParentTableExists(): void
+    {
+        try {
+            DB::statement("CREATE TABLE IF NOT EXISTS parents (
+                id SERIAL PRIMARY KEY,
+                student_id BIGINT NULL,
+                name_km VARCHAR(255) NOT NULL,
+                name_en VARCHAR(255) NULL,
+                relationship VARCHAR(50) DEFAULT 'guardian',
+                phone VARCHAR(50) NULL,
+                occupation VARCHAR(255) NULL,
+                address VARCHAR(255) NULL,
+                status VARCHAR(50) DEFAULT 'active',
+                created_at TIMESTAMP NULL,
+                updated_at TIMESTAMP NULL
+            )");
+        } catch (\Throwable $e) {}
+    }
+
+    /**
+     * Seed parent records from existing student family information (once).
+     */
+    protected function seedParentsFromStudents(): void
+    {
+        try {
+            if (!Schema::hasTable('students') || DB::table('parents')->count() > 0) {
+                return;
+            }
+
+            $select = ['id', 'parent_phone', 'current_address'];
+            foreach (['full_name_km', 'father_name', 'father_occupation', 'mother_name', 'mother_occupation'] as $col) {
+                if (Schema::hasColumn('students', $col)) {
+                    $select[] = $col;
+                }
+            }
+
+            $students = DB::table('students')->select($select)->limit(1000)->get();
+            $rows = [];
+
+            foreach ($students as $s) {
+                $address = $s->current_address ?? null;
+                $phone = $s->parent_phone ?? null;
+
+                if (!empty($s->father_name)) {
+                    $rows[] = [
+                        'student_id'   => $s->id,
+                        'name_km'      => $s->father_name,
+                        'name_en'      => null,
+                        'relationship' => 'father',
+                        'phone'        => $phone,
+                        'occupation'   => $s->father_occupation ?? null,
+                        'address'      => $address,
+                        'status'       => 'active',
+                        'created_at'   => now(),
+                        'updated_at'   => now(),
+                    ];
+                }
+
+                if (!empty($s->mother_name)) {
+                    $rows[] = [
+                        'student_id'   => $s->id,
+                        'name_km'      => $s->mother_name,
+                        'name_en'      => null,
+                        'relationship' => 'mother',
+                        'phone'        => $phone,
+                        'occupation'   => $s->mother_occupation ?? null,
+                        'address'      => $address,
+                        'status'       => 'active',
+                        'created_at'   => now(),
+                        'updated_at'   => now(),
+                    ];
+                }
+            }
+
+            foreach (array_chunk($rows, 200) as $chunk) {
+                DB::table('parents')->insert($chunk);
+            }
+        } catch (\Throwable $e) {}
     }
 
     // ================================================================

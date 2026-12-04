@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Admin\AttendanceController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\TimetableExamController;
 use App\Http\Controllers\Api\Admin\OperationsController;
+use App\Http\Controllers\Api\Admin\EnrollmentController;
 use App\Http\Controllers\Api\Admin\SystemSecurityController;
 
 // ============================================================
@@ -50,6 +51,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/dashboard/teacher-statistics',    [DashboardController::class, 'teacherStatistics']);
         Route::get('/dashboard/attendance-statistics', [DashboardController::class, 'attendanceStatistics']);
         Route::get('/dashboard/recent-activities',     [DashboardController::class, 'recentActivities']);
+        Route::get('/dashboard/performance',           [DashboardController::class, 'performance']);
         // NOTE: /dashboard-stats removed (ស្ទួននឹង /dashboard/overview) [Gap #10]
 
         // ================================================================
@@ -81,6 +83,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/parents/{id}',       [OperationsController::class, 'showParent']);
         Route::put('/parents/{id}',       [OperationsController::class, 'updateParent']);
         Route::delete('/parents/{id}',    [OperationsController::class, 'destroyParent']);
+
+        // --- Student Enrollment / Registration (full CRUD) ---
+        Route::get('/enrollments',          [EnrollmentController::class, 'index']);
+        Route::post('/enrollments',         [EnrollmentController::class, 'store']);
+        Route::get('/enrollments/{id}',     [EnrollmentController::class, 'show']);
+        Route::put('/enrollments/{id}',     [EnrollmentController::class, 'update']);
+        Route::delete('/enrollments/{id}',  [EnrollmentController::class, 'destroy']);
+        Route::post('/enrollments/{id}/approve', [EnrollmentController::class, 'approve']);
 
         // --- Classrooms (full CRUD) ---
         Route::get('/classrooms',         [ClassroomController::class, 'index']);

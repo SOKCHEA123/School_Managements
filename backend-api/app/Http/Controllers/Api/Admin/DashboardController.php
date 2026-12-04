@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\Classroom;
 use App\Models\Grade;
 use App\Models\Student;
+use App\Models\Subject;
 use App\Models\Teacher;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -205,5 +209,166 @@ class DashboardController extends Controller
             ->values();
 
         return response()->json(['activities' => $activities]);
+    }
+
+    public function performance(Request $request): JsonResponse
+    {
+        $academicYears = Schema::hasTable('academic_years')
+            ? AcademicYear::orderByDesc('id')->get(['id', 'name', 'is_current'])
+            : collect();
+
+        $academicYearId = $request->filled('academic_year_id')
+            ? (int) $request->input('academic_year_id')
+            : null;
+        $term = $request->input('term', 'all'); // 'all', '1', '2'
+        $classroomId = $request->filled('classroom_id')
+            ? (int) $request->input('classroom_id')
+            : null;
+
+        $totalStudents = $classroomId
+            ? Student::where('classroom_id', $classroomId)->count()
+            : Student::count();
+
+        $gradeQuery = Grade::query()
+            ->with(['student:id,student_code,full_name_km,full_name_en,classroom_id', 'subject:id,name,code']);
+
+        if ($academicYearId && Schema::hasColumn('grades', 'academic_year_id')) {
+            $gradeQuery->where('academic_year_id', $academicYearId);
+        }
+
+        if (in_array((string) $term, ['1', '2'], true) && Schema::hasColumn('grades', 'semester')) {
+            $gradeQuery->where('semester', (int) $term);
+        }
+
+        if ($classroomId && Schema::hasColumn('grades', 'classroom_id')) {
+            $gradeQuery->where('classroom_id', $classroomId);
+        }
+
+        $grades = $gradeQuery->get();
+
+        // Group grades by student to compute per-student averages
+        $byStudent = $grades->groupBy('student_id');
+        $studentAverages = $byStudent->map(function ($rows, $studentId) {
+            $avg = round((float) $rows->avg('score'), 1);
+            $first = $rows->first();
+            $student = $first?->student;
+            return [
+                'student_id' => (int) $studentId,
+                'classroom_id' => (int) ($student?->classroom_id ?? $first?->classroom_id ?? 0),
+                'name' => $student?->full_name_km ?: ($student?->full_name_en ?: ($student?->student_code ?: "Student #{$studentId}")),
+                'student_code' => $student?->student_code ?? '',
+                'average' => $avg,
+            ];
+        })->values();
+
+        $gradedCount = $studentAverages->count();
+        $distinction = $studentAverages->where('average', '>=', 80)->count();
+        $credit = $studentAverages->where('average', '>=', 60)->where('average', '<', 80)->count();
+        $pass = $studentAverages->where('average', '>=', 50)->where('average', '<', 60)->count();
+        $averageTier = $studentAverages->where('average', '>=', 40)->where('average', '<', 50)->count();
+        $fail = $studentAverages->where('average', '<', 40)->count();
+
+        $passedCount = $distinction + $credit + $pass;
+        $overallAverage = $gradedCount > 0 ? round((float) $studentAverages->avg('average'), 1) : 0;
+        $passRate = $gradedCount > 0 ? round(($passedCount / $gradedCount) * 100, 1) : 0;
+        $failRate = $gradedCount > 0 ? round((($averageTier + $fail) / $gradedCount) * 100, 1) : 0;
+        $distinctionRate = $gradedCount > 0 ? round(($distinction / $gradedCount) * 100, 1) : 0;
+
+        $pct = fn (int $count) => $gradedCount > 0 ? round(($count / $gradedCount) * 100, 1) : 0;
+
+        $resultSummary = [
+            ['key' => 'distinction', 'label' => 'និទ្ទេសល្អប្រសើរ (80-100)', 'short' => 'Distinction (80-100)', 'count' => $distinction, 'percent' => $pct($distinction), 'color' => '#7c3aed'],
+            ['key' => 'credit', 'label' => 'និទ្ទេសល្អ (60-79)', 'short' => 'Credit (60-79)', 'count' => $credit, 'percent' => $pct($credit), 'color' => '#10b981'],
+            ['key' => 'pass', 'label' => 'និទ្ទេសបង្គួរ (50-59)', 'short' => 'Pass (50-59)', 'count' => $pass, 'percent' => $pct($pass), 'color' => '#3b82f6'],
+            ['key' => 'average', 'label' => 'មធ្យម (40-49)', 'short' => 'Average (40-49)', 'count' => $averageTier, 'percent' => $pct($averageTier), 'color' => '#f97316'],
+            ['key' => 'fail', 'label' => 'ធ្លាក់ (0-39)', 'short' => 'Fail (0-39)', 'count' => $fail, 'percent' => $pct($fail), 'color' => '#ef4444'],
+        ];
+
+        $subjectColors = ['#2563eb', '#16a34a', '#7c3aed', '#f97316', '#06b6d4', '#ec4899', '#eab308'];
+        $subjectAverages = $grades->groupBy('subject_id')->values()->map(function ($rows, $idx) use ($subjectColors) {
+            $subject = $rows->first()?->subject;
+            return [
+                'subject_id' => (int) ($subject?->id ?? 0),
+                'name' => $subject?->name ?: 'មុខវិជ្ជា',
+                'code' => $subject?->code ?: '',
+                'average' => round((float) $rows->avg('score'), 1),
+                'color' => $subjectColors[$idx % count($subjectColors)],
+            ];
+        })->take(7)->values();
+
+        if ($subjectAverages->isEmpty() && Schema::hasTable('subjects')) {
+            $subjectAverages = Subject::orderBy('id')->limit(5)->get()->values()->map(function ($sub, $idx) use ($subjectColors) {
+                return [
+                    'subject_id' => (int) $sub->id,
+                    'name' => $sub->name,
+                    'code' => $sub->code,
+                    'average' => 0,
+                    'color' => $subjectColors[$idx % count($subjectColors)],
+                ];
+            });
+        }
+
+        $topStudents = $studentAverages
+            ->sortByDesc('average')
+            ->take(5)
+            ->values();
+
+        $classrooms = Classroom::withCount('students')
+            ->orderBy('grade_level')
+            ->orderBy('name')
+            ->get();
+
+        $classPerformance = $classrooms->values()->map(function ($classroom, $idx) use ($studentAverages, $grades, $subjectColors) {
+            $classStudents = $studentAverages->where('classroom_id', $classroom->id);
+            $cGraded = $classStudents->count();
+            $cAvg = $cGraded > 0 ? round((float) $classStudents->avg('average'), 1) : 0;
+            $cPassed = $classStudents->where('average', '>=', 50)->count();
+            $cDist = $classStudents->where('average', '>=', 80)->count();
+            $cPassRate = $cGraded > 0 ? round(($cPassed / $cGraded) * 100, 1) : 0;
+            $cFailRate = $cGraded > 0 ? round((($cGraded - $cPassed) / $cGraded) * 100, 1) : 0;
+            $cDistRate = $cGraded > 0 ? round(($cDist / $cGraded) * 100, 1) : 0;
+
+            $trend = $grades->where('classroom_id', $classroom->id)
+                ->groupBy('month')
+                ->sortKeys()
+                ->map(fn ($mRows) => round((float) $mRows->avg('score'), 1))
+                ->values()
+                ->all();
+
+            return [
+                'id' => $classroom->id,
+                'name' => $classroom->name,
+                'grade_level' => $classroom->grade_level,
+                'total_students' => (int) $classroom->students_count,
+                'graded_students' => $cGraded,
+                'average_score' => $cAvg,
+                'pass_rate' => $cPassRate,
+                'distinctions' => $cDist,
+                'distinction_rate' => $cDistRate,
+                'fail_rate' => $cFailRate,
+                'trend' => $trend,
+                'color' => $subjectColors[$idx % count($subjectColors)],
+            ];
+        })->values();
+
+        return response()->json([
+            'academic_years' => $academicYears,
+            'classrooms' => $classrooms->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'grade_level' => $c->grade_level])->values(),
+            'summary' => [
+                'total_students' => $totalStudents,
+                'graded_students' => $gradedCount,
+                'students_passed' => $passedCount,
+                'pass_rate' => $passRate,
+                'distinctions' => $distinction,
+                'distinction_rate' => $distinctionRate,
+                'average_score' => $overallAverage,
+                'fail_rate' => $failRate,
+            ],
+            'result_summary' => $resultSummary,
+            'subject_averages' => $subjectAverages,
+            'top_students' => $topStudents,
+            'class_performance' => $classPerformance,
+            'updated_at' => Carbon::now()->toDateString(),
+        ]);
     }
 }
