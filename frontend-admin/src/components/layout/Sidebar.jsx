@@ -50,6 +50,9 @@ import {
   DoorOpen,
   X,
   SlidersHorizontal,
+  Sun,
+  Shield,
+  AlertOctagon,
 } from 'lucide-react';
 
 const isSubItemActive = (to, pathname, search) => {
@@ -87,6 +90,8 @@ const Sidebar = () => {
         basePath: '/students',
         subItems: [
           { labelKey: 'sidebar.students.all', to: '/students', icon: Users, subColor: 'text-cyan-400' },
+          { labelKey: 'sidebar.students.parents', to: '/students/parents', icon: UserCheck, subColor: 'text-violet-400' },
+          { labelKey: 'sidebar.students.enrollment', to: '/students/enrollment', icon: FileText, subColor: 'text-blue-400' },
           { labelKey: 'sidebar.students.promotion', to: '/students/promotion', icon: TrendingUp, subColor: 'text-emerald-400' },
           { labelKey: 'sidebar.students.transfer', to: '/students/transfer', icon: ArrowRightLeft, subColor: 'text-amber-400' },
           { labelKey: 'sidebar.students.discipline', to: '/students/discipline', icon: ShieldAlert, subColor: 'text-rose-400' },
@@ -143,6 +148,7 @@ const Sidebar = () => {
           { labelKey: 'sidebar.academic.classrooms', to: '/academics?tab=classrooms', icon: School, subColor: 'text-blue-400' },
           { labelKey: 'sidebar.academic.subjects', to: '/academics?tab=subjects', icon: BookOpen, subColor: 'text-teal-400' },
           { labelKey: 'sidebar.academic.grading', to: '/academics?tab=grading', icon: SlidersHorizontal, subColor: 'text-fuchsia-400' },
+          { labelKey: 'sidebar.academic.staff', to: '/academics?tab=staff', icon: Users, subColor: 'text-indigo-400' },
         ],
       },
       {
@@ -160,6 +166,7 @@ const Sidebar = () => {
           { labelKey: 'sidebar.attendance.teacher', to: '/attendance?tab=teacher', icon: GraduationCap, subColor: 'text-emerald-400' },
           { labelKey: 'sidebar.attendance.daily', to: '/attendance?tab=daily', icon: CalendarCheck, subColor: 'text-orange-400' },
           { labelKey: 'sidebar.attendance.monthly', to: '/attendance?tab=monthly', icon: FileSpreadsheet, subColor: 'text-amber-400' },
+          { labelKey: 'sidebar.attendance.reports', to: '/attendance?tab=reports', icon: FileSpreadsheet, subColor: 'text-indigo-400' },
           { labelKey: 'sidebar.attendance.absent_late', to: '/attendance?tab=absent-late', icon: AlertTriangle, subColor: 'text-rose-400' },
         ],
       },
@@ -305,8 +312,12 @@ const Sidebar = () => {
           { labelKey: 'sidebar.settings.branding', to: '/settings?tab=branding', icon: Image, subColor: 'text-violet-400' },
           { labelKey: 'sidebar.settings.language', to: '/settings?tab=language', icon: Globe, subColor: 'text-cyan-400' },
           { labelKey: 'sidebar.settings.academic', to: '/settings?tab=academic', icon: BookOpen, subColor: 'text-amber-400' },
+          { labelKey: 'sidebar.settings.theme', to: '/settings?tab=theme', icon: Sun, subColor: 'text-yellow-400' },
+          { labelKey: 'sidebar.settings.notifications', to: '/settings?tab=notifications', icon: Bell, subColor: 'text-blue-400' },
+          { labelKey: 'sidebar.settings.security', to: '/settings?tab=security', icon: Shield, subColor: 'text-emerald-400' },
           { labelKey: 'sidebar.settings.backup', to: '/settings?tab=backup', icon: Database, subColor: 'text-indigo-400' },
           { labelKey: 'sidebar.settings.profile', to: '/settings?tab=profile', icon: User, subColor: 'text-teal-400' },
+          { labelKey: 'sidebar.settings.danger', to: '/settings?tab=danger', icon: AlertOctagon, subColor: 'text-rose-500' },
         ],
       },
     ],
@@ -453,10 +464,10 @@ const Sidebar = () => {
                     }`}
                   >
                     <Icon
-                      className={`w-[18px] h-[18px] ${
+                      className={`w-[18px] h-[18px] transition-all ${
                         isOpen || isCategoryActive
-                          ? `${item.activeColor} ${item.glow}`
-                          : `${item.iconColor} group-hover:${item.activeColor} group-hover:${item.glow}`
+                          ? `${item.iconColor} brightness-125 ${item.glow}`
+                          : `${item.iconColor} saturate-150 drop-shadow-[0_0_5px_currentColor] group-hover:brightness-125`
                       }`}
                       strokeWidth={2}
                     />
@@ -506,10 +517,10 @@ const Sidebar = () => {
                           }`}
                         >
                           <SubIcon
-                            className={`w-4 h-4 shrink-0 transition-all ${
+                            className={`w-4 h-4 shrink-0 transition-all saturate-150 ${sub.subColor} ${
                               active
-                                ? 'text-blue-300'
-                                : `${sub.subColor} group-hover/sub:brightness-125`
+                                ? 'brightness-125 drop-shadow-[0_0_6px_currentColor]'
+                                : 'drop-shadow-[0_0_3px_currentColor] group-hover/sub:brightness-125'
                             }`}
                             strokeWidth={2}
                           />

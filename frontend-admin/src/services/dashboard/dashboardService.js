@@ -21,6 +21,10 @@ export const dashboardService = {
     const res = await API.get('/admin/dashboard/recent-activities');
     return res.data;
   },
+  getPerformance: async (params = {}) => {
+    const res = await API.get('/admin/dashboard/performance', { params });
+    return res.data;
+  },
 };
 
 export default dashboardService;

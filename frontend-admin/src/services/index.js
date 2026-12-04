@@ -23,3 +23,5 @@ export * from './security';
 export * from './settings';
 export * from './user';
 export * from './portal';
+export * from './document/api';
+export * from './pdf/api';

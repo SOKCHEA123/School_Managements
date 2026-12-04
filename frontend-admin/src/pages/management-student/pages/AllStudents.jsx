@@ -14,6 +14,9 @@ import StudentPdfExportModal from '../components/ui/StudentPdfExportModal';
 import { defaultClassrooms, isFemaleGender, isMaleGender } from '../utils/studentHelpers';
 import { getStudentNames } from '../shared/getStudentNames';
 
+const FONT_HEADER_TOP = 'Khmer M1';
+const FONT_BODY_TABLE = 'Khmer OS Battambang';
+
 const AllStudents = () => {
   const { lang } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -209,52 +212,229 @@ const AllStudents = () => {
   const handleExportExcel = () => {
     if (students.length === 0) return;
 
-    const exportData = students.map((s, index) => {
-      const { nameKm, nameEn } = getStudentNames(s);
-      const formattedDob = s.dob ? (String(s.dob).includes('T') ? String(s.dob).split('T')[0] : String(s.dob)) : '';
-      const orderNum = s.order_number || index + 1;
+    const selectedClassObj = selectedClassroom
+      ? classrooms.find((c) => String(c.id) === String(selectedClassroom))
+      : null;
+    const classLabel = selectedClassObj?.name || 'គ្រប់ថ្នាក់ទាំងអស់';
+    const safeFileClass = (selectedClassObj?.name || 'All').replace(/[\\/:*?"<>|]/g, '_');
+    const dateStr = new Date().toISOString().slice(0, 10);
 
-      return {
-        'ល.រ': orderNum,
-        'អត្តលេខ': s.student_code || s.code || '',
-        'ឈ្មោះជាភាសាខ្មែរ': nameKm === '—' ? '' : nameKm,
-        'ឈ្មោះឡាតាំង': nameEn,
-        'ភេទ': isFemaleGender(s.gender) ? 'ស្រី' : 'ប្រុស',
-        'ថ្ងៃខែឆ្នាំកំណើត': formattedDob,
-        'ឈ្មោះឪពុក': s.father_name || '',
-        'មុខរបរឪពុក': s.father_occupation || '',
-        'ឈ្មោះម្តាយ': s.mother_name || '',
-        'មុខរបរម្តាយ': s.mother_occupation || '',
-        'ទីលំនៅបច្ចុប្បន្ន': s.current_address || '',
-        'អនុវិទ្យាល័យ/បឋមភូមិ': s.lower_secondary_type || '',
-        'ថ្នាក់រៀន': s.classroom?.name || 'មិនទាន់ចាត់ថ្នាក់',
-        'ផ្នែកសិក្សា': s.stream === 'social' ? 'សង្គម' : 'វិទ្យាសាស្ត្រ',
-        'លេខបន្ទប់': s.room_number || '',
-        'លេខតុ': s.desk_number || '',
-        'លេខទូរស័ព្ទអាណាព្យាបាល': s.parent_phone || s.phone || '',
-        'អ៊ីមែល': s.user?.email || s.email || '',
-        'ផ្សេងៗ': s.remarks || '',
-        'ស្ថានភាព': s.status === 'suspended' ? 'ផ្អាក' : 'សកម្ម',
-      };
+    const headers = [
+      'ល.រ',
+      'អត្តលេខ',
+      'ឈ្មោះសិស្ស (ខ្មែរ)',
+      'ឈ្មោះឡាតាំង',
+      'ភេទ',
+      'ថ្ងៃខែឆ្នាំកំណើត',
+      'ថ្នាក់រៀន',
+      'ផ្នែកសិក្សា',
+      'ឈ្មោះឪពុក',
+      'មុខរបរឪពុក',
+      'ឈ្មោះម្តាយ',
+      'មុខរបរម្តាយ',
+      'ទីលំនៅបច្ចុប្បន្ន',
+      'អនុវិទ្យាល័យ/បឋមភូមិ',
+      'លេខទូរស័ព្ទអាណាព្យាបាល',
+      'ស្ថានភាព',
+    ];
+
+    const colCount = headers.length; // 16 columns (A -> P)
+
+    const dataRows = students.map((s, index) => {
+      const { nameKm, nameEn } = getStudentNames(s);
+      const formattedDob = s.dob
+        ? String(s.dob).includes('T')
+          ? String(s.dob).split('T')[0]
+          : String(s.dob)
+        : '';
+
+      return [
+        index + 1,
+        s.student_code || s.code || '',
+        nameKm === '—' ? '' : nameKm,
+        nameEn || '',
+        isFemaleGender(s.gender) ? 'ស្រី' : 'ប្រុស',
+        formattedDob,
+        s.classroom?.name || 'មិនទាន់ចាត់ថ្នាក់',
+        s.stream === 'social' ? 'សង្គម' : 'វិទ្យាសាស្ត្រ',
+        s.father_name || '',
+        s.father_occupation || '',
+        s.mother_name || '',
+        s.mother_occupation || '',
+        s.current_address || '',
+        s.lower_secondary_type || '',
+        s.parent_phone || s.phone || '',
+        s.status === 'suspended' ? 'ផ្អាក' : 'សកម្ម',
+      ];
     });
 
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const makeRow = (values) => {
+      const row = new Array(colCount).fill('');
+      values.forEach((val, i) => {
+        if (i < colCount) row[i] = val;
+      });
+      return row;
+    };
+
+    // ក្បាលលើ (Khmer M1) + ចន្លោះ + តារាងខាងក្រោម (Khmer OS Battambang)
+    const sheetRows = [
+      makeRow(['ក្រសួងអប់រំ យុវជន និងកីឡា', '', '', '', '', '', '', '', '', '', 'ព្រះរាជាណាចក្រកម្ពុជា']),
+      makeRow(['មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តក្រចេះ', '', '', '', '', '', '', '', '', '', 'ជាតិ សាសនា ព្រះមហាក្សត្រ']),
+      makeRow(['វិទ្យាល័យ ហ៊ុន សែន ស្នួល', '', '', '', '', '', '', '', '', '', '***']),
+      makeRow([]),
+      makeRow(['បញ្ជីរាយនាមសិស្ស']),
+      makeRow([`ថ្នាក់៖ ${classLabel}   |   ឆ្នាំសិក្សា៖ ២០២៥-២០២៦   |   សរុប៖ ${students.length} នាក់ (ស្រី៖ ${femaleCount} នាក់ / ប្រុស៖ ${maleCount} នាក់)`]),
+      makeRow([]),
+      headers,
+      ...dataRows,
+      makeRow([]),
+      makeRow(['', '', '', '', '', '', '', '', '', '', '', '', `ធ្វើនៅ វិទ្យាល័យ ហ៊ុន សែន ស្នួល ថ្ងៃទី ${dateStr}`]),
+    ];
+
+    const worksheet = XLSX.utils.aoa_to_sheet(sheetRows);
+
+    const headerRowIndex = 7; // ជួរទី 8 (0-based index 7)
+    const dataStartRowIndex = headerRowIndex + 1; // ជួរទី 9 (0-based index 8)
+    const dataEndRowIndex = dataStartRowIndex + dataRows.length - 1;
+    const centeredCols = new Set([0, 1, 4, 5, 6, 7, 14, 15]);
+
+    const thinBorder = {
+      top: { style: 'thin', color: { rgb: '334155' } },
+      bottom: { style: 'thin', color: { rgb: '334155' } },
+      left: { style: 'thin', color: { rgb: '334155' } },
+      right: { style: 'thin', color: { rgb: '334155' } },
+    };
+
+    for (let r = 0; r < sheetRows.length; r++) {
+      for (let c = 0; c < colCount; c++) {
+        const cellRef = XLSX.utils.encode_cell({ r, c });
+        if (!worksheet[cellRef]) continue;
+
+        const isTopHeaderBlock = r <= 5;
+        const isTableHeaderRow = r === headerRowIndex;
+        const isTableDataRow = r >= dataStartRowIndex && r <= dataEndRowIndex;
+
+        if (isTopHeaderBlock) {
+          const isMainTitle = r === 4;
+          const isSubTitle = r === 5;
+          const isRightKingdomBlock = c >= 10;
+
+          worksheet[cellRef].s = {
+            font: {
+              name: FONT_HEADER_TOP,
+              sz: isMainTitle ? 15 : isSubTitle ? 11 : 11.5,
+              bold: r <= 2 || isMainTitle,
+              color: { rgb: '0F172A' },
+            },
+            alignment: {
+              horizontal: isMainTitle || isSubTitle || isRightKingdomBlock ? 'center' : 'left',
+              vertical: 'center',
+              wrapText: true,
+            },
+          };
+        } else if (isTableHeaderRow) {
+          worksheet[cellRef].s = {
+            font: {
+              name: FONT_BODY_TABLE,
+              sz: 10.5,
+              bold: true,
+              color: { rgb: '0F172A' },
+            },
+            fill: {
+              patternType: 'solid',
+              fgColor: { rgb: 'E2E8F0' },
+            },
+            border: thinBorder,
+            alignment: {
+              horizontal: 'center',
+              vertical: 'center',
+              wrapText: true,
+            },
+          };
+        } else if (isTableDataRow) {
+          worksheet[cellRef].s = {
+            font: {
+              name: FONT_BODY_TABLE,
+              sz: 10,
+              bold: false,
+              color: { rgb: '1E293B' },
+            },
+            fill: {
+              patternType: 'solid',
+              fgColor: { rgb: r % 2 === 1 ? 'FFFFFF' : 'F8FAFC' },
+            },
+            border: thinBorder,
+            alignment: {
+              horizontal: centeredCols.has(c) ? 'center' : 'left',
+              vertical: 'center',
+              wrapText: true,
+            },
+          };
+        } else {
+          worksheet[cellRef].s = {
+            font: {
+              name: FONT_BODY_TABLE,
+              sz: 10.5,
+              color: { rgb: '0F172A' },
+            },
+            alignment: {
+              vertical: 'center',
+              wrapText: true,
+            },
+          };
+        }
+      }
+    }
+
+    // Merge cells សម្រាប់ក្បាលលើ និងចំណងជើង
+    worksheet['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } },
+      { s: { r: 0, c: 10 }, e: { r: 0, c: 15 } },
+      { s: { r: 1, c: 10 }, e: { r: 1, c: 15 } },
+      { s: { r: 2, c: 10 }, e: { r: 2, c: 15 } },
+      { s: { r: 4, c: 0 }, e: { r: 4, c: 15 } },
+      { s: { r: 5, c: 0 }, e: { r: 5, c: 15 } },
+    ];
+
+    // ទទឹង Column ស្ដង់ដារ
     worksheet['!cols'] = [
-      { wch: 6 }, { wch: 14 }, { wch: 22 }, { wch: 20 }, { wch: 8 },
-      { wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 18 }, { wch: 16 },
-      { wch: 20 }, { wch: 22 }, { wch: 12 }, { wch: 14 }, { wch: 10 },
-      { wch: 10 }, { wch: 22 }, { wch: 26 }, { wch: 16 }, { wch: 12 },
+      { wch: 7 },
+      { wch: 15 },
+      { wch: 24 },
+      { wch: 22 },
+      { wch: 8 },
+      { wch: 16 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 20 },
+      { wch: 18 },
+      { wch: 20 },
+      { wch: 18 },
+      { wch: 24 },
+      { wch: 22 },
+      { wch: 20 },
+      { wch: 12 },
+    ];
+
+    // កម្ពស់ជួរ (Row Heights)
+    worksheet['!rows'] = [
+      { hpt: 24 },
+      { hpt: 24 },
+      { hpt: 24 },
+      { hpt: 10 },
+      { hpt: 30 },
+      { hpt: 22 },
+      { hpt: 10 },
+      { hpt: 28 },
+      ...dataRows.map(() => ({ hpt: 22 })),
     ];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Students');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'បញ្ជីសិស្ស');
 
-    const className = selectedClassroom
-      ? classrooms.find((c) => String(c.id) === String(selectedClassroom))?.name || 'Filtered'
-      : 'All';
-    const dateStr = new Date().toISOString().slice(0, 10);
-
-    XLSX.writeFile(workbook, `Students_${className}_${dateStr}.xlsx`);
+    XLSX.writeFile(workbook, `បញ្ជីសិស្ស_${safeFileClass}_${dateStr}.xlsx`);
   };
 
   const executeExportPDF = (pageSize, pageOrientation) => {

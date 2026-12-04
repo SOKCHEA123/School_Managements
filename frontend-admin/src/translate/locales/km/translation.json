@@ -31,6 +31,8 @@
     "students": {
       "title": "ការគ្រប់គ្រងសិស្ស",
       "all": "បញ្ជីសិស្សទាំងអស់",
+      "parents": "អាណាព្យាបាល",
+      "enrollment": "ការចុះឈ្មោះចូលរៀន",
       "promotion": "ការឡើងថ្នាក់",
       "transfer": "ការផ្ទេរការសិក្សា",
       "discipline": "វិន័យ & ការព្រមាន",
@@ -59,7 +61,8 @@
       "science": "ផ្នែកវិទ្យាសាស្ត្រ",
       "social": "ផ្នែកសង្គម",
       "diploma": "ថ្នាក់ប្រឡងឌីប្លូម",
-      "grading": "និទ្ទេស & ការវាយតម្លៃ"
+      "grading": "និទ្ទេស & ការវាយតម្លៃ",
+      "staff": "បុគ្គលិក"
     },
     "attendance": {
       "title": "ការគ្រប់គ្រងវត្តមាន",
@@ -67,6 +70,7 @@
       "teacher": "វត្តមានគ្រូ",
       "daily": "វត្តមានប្រចាំថ្ងៃ",
       "monthly": "វត្តមានប្រចាំខែ",
+      "reports": "របាយការណ៍វត្តមាន",
       "absent_late": "អវត្តមាន / យឺត / ច្បាប់"
     },
     "timetables": {
@@ -133,7 +137,11 @@
       "language": "ភាសា ខ្មែរ / English",
       "academic": "ការកំណត់កម្រិត",
       "backup": "បម្រុងទុក Database",
-      "profile": "គណនី Profile"
+      "profile": "គណនី Profile",
+      "theme": "រូបរាង & Theme",
+      "notifications": "ការជូនដំណឹង",
+      "security": "សុវត្ថិភាព",
+      "danger": "Danger Zone"
     }
   },
 

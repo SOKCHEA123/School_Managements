@@ -1,0 +1,13 @@
+export { default } from './Dashboard';
+export { default as Dashboard } from './Dashboard';
+export { default as DashboardHeader } from './components/DashboardHeader';
+export { default as KpiCards } from './components/KpiCards';
+export { default as ResultDonut } from './components/ResultDonut';
+export { default as SubjectBarChart } from './components/SubjectBarChart';
+export { default as TopStudents } from './components/TopStudents';
+export { default as ClassTable } from './components/ClassTable';
+export { default as PassRateDonut } from './components/PassRateDonut';
+export { default as MotivationCard } from './components/MotivationCard';
+export { default as AttendanceWidget } from './components/AttendanceWidget';
+export { default as AtRiskStudents } from './components/AtRiskStudents';
+export { default as QuickActions } from './components/QuickActions';

@@ -31,6 +31,8 @@
     "students": {
       "title": "Student Management",
       "all": "All Students",
+      "parents": "Parents",
+      "enrollment": "Enrollment",
       "promotion": "Promotion",
       "transfer": "Study Transfer",
       "discipline": "Discipline & Warning",
@@ -59,7 +61,8 @@
       "science": "Science Track",
       "social": "Social Track",
       "diploma": "Diploma Classes",
-      "grading": "Grading & Assessment"
+      "grading": "Grading & Assessment",
+      "staff": "Staff"
     },
     "attendance": {
       "title": "Attendance Management",
@@ -67,6 +70,7 @@
       "teacher": "Teacher Attendance",
       "daily": "Daily Attendance",
       "monthly": "Monthly Attendance",
+      "reports": "Attendance Reports",
       "absent_late": "Absent / Late / Permission"
     },
     "timetables": {
@@ -133,7 +137,11 @@
       "language": "Khmer / English Language",
       "academic": "Level Settings",
       "backup": "Database Backup",
-      "profile": "Profile Account"
+      "profile": "Profile Account",
+       "theme": "Theme",
+      "notifications": "Notifications",
+      "security": "Security",
+      "danger": "Danger Zone"
     }
   },
 

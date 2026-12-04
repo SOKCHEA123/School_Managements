@@ -30,13 +30,15 @@ module.exports = {
       },
       fontFamily: {
         // ✅ ហ្វុនសម្រាប់ UI ទូទៅ
-        sans: ['Inter', 'Kantumruy Pro', 'sans-serif'],
-        khmer: ['Kantumruy Pro', 'Battambang', 'sans-serif'],
-
+        sans: ['Inter', 'Kantumruy Pro', 'Khmer OS Battambang', 'Khmer M1', 'sans-serif'],
+        khmer: ['Kantumruy Pro', 'Khmer OS Battambang', 'Battambang', 'Khmer M1', 'sans-serif'],
+        battambang: ['Khmer OS Battambang', 'Battambang', 'Kantumruy Pro', 'sans-serif'],
+        
         // 🔥 ហ្វុនខ្មែរបែបចលនា (Display & Handwriting)
         fasthand: ['Fasthand', 'Kantumruy Pro', 'cursive'],
         konkhmer: ['Konkhmer Sleokchher', 'Kantumruy Pro', 'cursive'],
         taprom: ['Taprom', 'Kantumruy Pro', 'cursive'],
+        khmerM1: ['Khmer M1', 'Kantumruy Pro', 'Khmer OS Battambang', 'sans-serif'],
 
         // ═══════════════════════════════════════════════
         // ✨ ENGLISH FONTS ពេញនិយម (Popular & Beautiful)
