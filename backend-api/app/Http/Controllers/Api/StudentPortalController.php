@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class StudentPortalController extends Controller
 {
@@ -14,33 +16,44 @@ class StudentPortalController extends Controller
      */
     protected function getStudentForUser($user): ?Student
     {
-        if (!$user) return null;
+        if (!$user || !Schema::hasTable('students')) {
+            return null;
+        }
+
+        $studentCols = Schema::getColumnListing('students');
 
         // ១. អាទិភាពខ្ពស់បំផុត៖ រកតាម student_id (student_code) របស់ User ដើម្បីកុំឱ្យច្រឡំពេលមាន user_id ស្ទួន
-        if (!empty($user->student_id)) {
-            $student = Student::whereRaw('LOWER(student_code) = ?', [strtolower($user->student_id)])->first();
+        if (!empty($user->student_id) && in_array('student_code', $studentCols, true)) {
+            $student = Student::whereRaw('LOWER(student_code) = ?', [strtolower((string) $user->student_id)])->first();
             if ($student) {
-                if ((int) $student->user_id !== (int) $user->id) {
+                if (in_array('user_id', $studentCols, true) && (int) ($student->user_id ?? 0) !== (int) $user->id) {
                     try {
-                        $student->user_id = $user->id;
-                        $student->save();
-                    } catch (\Throwable $e) {}
+                        DB::transaction(function () use ($student, $user) {
+                            $student->user_id = $user->id;
+                            $student->save();
+                        });
+                    } catch (\Throwable $e) {
+                    }
                 }
+
                 return $student;
             }
         }
 
         // ២. បើគ្មាន student_id ទេ រកតាម user_id
-        $student = Student::where('user_id', $user->id)->first();
-        if ($student) {
-            return $student;
+        if (in_array('user_id', $studentCols, true)) {
+            $student = Student::where('user_id', $user->id)->first();
+            if ($student) {
+                return $student;
+            }
         }
 
         try {
-            if ($user->student) {
+            if (method_exists($user, 'student') && $user->student) {
                 return $user->student;
             }
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+        }
 
         return null;
     }
@@ -48,47 +61,65 @@ class StudentPortalController extends Controller
     public function getProfile(Request $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user) {
+            return response()->json(['message' => 'មិនមានអ្នកប្រើប្រាស់ដែលបាន Login'], 401);
+        }
+
         $student = $this->getStudentForUser($user);
 
         if (!$student) {
             return response()->json([
                 'id'           => $user->id,
-                'student_code' => $user->student_id ?? 'STU001',
+                'student_code' => $user->student_id ?? null,
                 'name_km'      => $user->name,
                 'name_en'      => $user->username ?? $user->name,
-                'gender'       => 'male',
-                'classroom'    => '12A',
-                'stream'       => 'science',
-                'status'       => 'active',
-                'message'      => 'ទម្រង់គណនីសិស្ស',
+                'gender'       => null,
+                'classroom'    => null,
+                'grade'        => null,
+                'stream'       => null,
+                'status'       => $user->is_active ?? null,
+                'message'      => 'មិនទាន់មានទិន្នន័យសិស្សភ្ជាប់ជាមួយគណនីនេះឡើយ',
             ]);
         }
 
         try {
-            $student->loadMissing(['classroom.academicYear']);
-        } catch (\Throwable $e) {}
+            $relations = [];
+            if (method_exists($student, 'classroom') && Schema::hasTable('classrooms')) {
+                $relations[] = Schema::hasTable('academic_years') ? 'classroom.academicYear' : 'classroom';
+            }
+            if (!empty($relations)) {
+                $student->loadMissing($relations);
+            }
+        } catch (\Throwable $e) {
+        }
+
+        $classroomName = $student->classroom?->name ?? null;
 
         return response()->json([
             'id'           => $student->id,
-            'student_code' => $student->student_code ?? $user->student_id,
+            'student_code' => $student->student_code ?? ($user->student_id ?? null),
             'name_km'      => $student->full_name_km ?? $user->name,
             'name_en'      => $student->full_name_en ?? $user->name,
-            'gender'       => $student->gender ?? 'male',
-            'dob'          => $student->dob,
-            'father_name'  => $student->father_name,
-            'mother_name'  => $student->mother_name,
-            'address'      => $student->current_address,
-            'classroom'    => $student->classroom?->name ?? '12A',
-            'grade'        => $student->classroom?->name ?? '12A',
-            'stream'       => $student->stream ?? 'science',
-            'parent_phone' => $student->parent_phone,
-            'status'       => $student->status ?? 'active',
+            'gender'       => $student->gender ?? null,
+            'dob'          => $student->dob ?? null,
+            'father_name'  => $student->father_name ?? null,
+            'mother_name'  => $student->mother_name ?? null,
+            'address'      => $student->current_address ?? null,
+            'classroom'    => $classroomName,
+            'grade'        => $classroomName,
+            'stream'       => $student->stream ?? null,
+            'parent_phone' => $student->parent_phone ?? null,
+            'status'       => $student->status ?? null,
         ]);
     }
 
     public function getGrades(Request $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user) {
+            return response()->json(['message' => 'មិនមានអ្នកប្រើប្រាស់ដែលបាន Login'], 401);
+        }
+
         $student = $this->getStudentForUser($user);
 
         if (!$student) {
@@ -96,26 +127,42 @@ class StudentPortalController extends Controller
                 'data' => [],
                 'student' => [
                     'id'           => $user->id,
-                    'student_code' => $user->student_id ?? 'STU001',
+                    'student_code' => $user->student_id ?? null,
                     'name_km'      => $user->name,
-                    'classroom'    => '12A',
+                    'classroom'    => null,
                 ],
                 'message' => 'មិនទាន់មានទិន្នន័យពិន្ទុសម្រាប់គណនីនេះឡើយ',
             ]);
         }
 
         try {
-            $student->loadMissing('classroom');
-        } catch (\Throwable $e) {}
+            if (method_exists($student, 'classroom') && Schema::hasTable('classrooms')) {
+                $student->loadMissing('classroom');
+            }
+        } catch (\Throwable $e) {
+        }
 
-        // Data Isolation: Query ចាប់យកតែពិន្ទុរបស់សិស្សដែលកំពុង Login
         $grades = [];
         try {
-            $grades = $student->grades()
-                ->with(['subject:id,name,code,coefficient'])
-                ->orderBy('academic_year_id', 'desc')
-                ->orderBy('month', 'desc')
-                ->get();
+            if (method_exists($student, 'grades') && Schema::hasTable('grades')) {
+                $gradeCols = Schema::getColumnListing('grades');
+                $query = $student->grades();
+
+                if (Schema::hasTable('subjects')) {
+                    $subCols = Schema::getColumnListing('subjects');
+                    $desiredSub = array_values(array_intersect(['id', 'name', 'code', 'coefficient'], $subCols));
+                    $query->with('subject:' . implode(',', !empty($desiredSub) ? $desiredSub : ['id']));
+                }
+
+                if (in_array('academic_year_id', $gradeCols, true)) {
+                    $query->orderByDesc('academic_year_id');
+                }
+                if (in_array('month', $gradeCols, true)) {
+                    $query->orderByDesc('month');
+                }
+
+                $grades = $query->get();
+            }
         } catch (\Throwable $e) {
             $grades = [];
         }
@@ -124,11 +171,11 @@ class StudentPortalController extends Controller
             'data' => $grades,
             'student' => [
                 'id'           => $student->id,
-                'student_code' => $student->student_code ?? $user->student_id,
+                'student_code' => $student->student_code ?? ($user->student_id ?? null),
                 'name_km'      => $student->full_name_km ?? $user->name,
                 'name_en'      => $student->full_name_en ?? $user->name,
-                'classroom'    => $student->classroom?->name ?? '12A',
-                'stream'       => $student->stream ?? 'science',
+                'classroom'    => $student->classroom?->name ?? null,
+                'stream'       => $student->stream ?? null,
             ],
         ]);
     }
@@ -136,24 +183,39 @@ class StudentPortalController extends Controller
     public function getAttendance(Request $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user) {
+            return response()->json(['message' => 'មិនមានអ្នកប្រើប្រាស់ដែលបាន Login'], 401);
+        }
+
         $student = $this->getStudentForUser($user);
 
         if (!$student) {
             return response()->json([
-                'data' => [],
+                'data'    => [],
                 'message' => 'មិនទាន់មានទិន្នន័យវត្តមានសម្រាប់គណនីនេះឡើយ',
             ]);
         }
 
-        $attendances = [];
         try {
-            $attendances = $student->attendances()
-                ->orderBy('date', 'desc')
-                ->paginate(20);
+            if (method_exists($student, 'attendances') && Schema::hasTable('attendances')) {
+                $attCols = Schema::getColumnListing('attendances');
+                $perPage = max(1, min((int) $request->input('per_page', 20), 100));
+                $query = $student->attendances();
+
+                if (in_array('date', $attCols, true)) {
+                    $query->orderByDesc('date');
+                } elseif (in_array('id', $attCols, true)) {
+                    $query->orderByDesc('id');
+                }
+
+                return response()->json($query->paginate($perPage));
+            }
         } catch (\Throwable $e) {
-            $attendances = [];
         }
 
-        return response()->json($attendances);
+        return response()->json([
+            'data'    => [],
+            'message' => 'មិនទាន់មានទិន្នន័យវត្តមានសម្រាប់គណនីនេះឡើយ',
+        ]);
     }
 }

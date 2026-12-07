@@ -5,7 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         if (!Schema::hasTable('grade_levels')) {
@@ -19,25 +20,45 @@ return new class extends Migration {
             });
         }
 
-        if (DB::table('grade_levels')->exists()) {
+        if (!Schema::hasTable('grade_levels')) {
             return;
         }
 
         $now = now();
-        foreach (range(7, 12) as $level) {
-            DB::table('grade_levels')->insert([
-                'level' => $level,
-                'name_km' => 'ថ្នាក់ទី ' . $level,
-                'name_en' => 'Grade ' . $level,
-                'streams' => json_encode($level >= 11 ? ['science', 'social_science'] : ['none']),
+        $levels = range(7, 12);
+
+        $existingLevels = DB::table('grade_levels')
+            ->whereIn('level', $levels)
+            ->pluck('level')
+            ->all();
+
+        $rowsToInsert = [];
+        foreach ($levels as $level) {
+            if (in_array($level, $existingLevels, true)) {
+                continue;
+            }
+
+            $streams = $level >= 11 ? ['science', 'social_science'] : ['none'];
+
+            $rowsToInsert[] = [
+                'level'      => $level,
+                'name_km'    => 'ថ្នាក់ទី ' . $level,
+                'name_en'    => 'Grade ' . $level,
+                'streams'    => json_encode($streams, JSON_THROW_ON_ERROR),
                 'created_at' => $now,
                 'updated_at' => $now,
-            ]);
+            ];
+        }
+
+        if ($rowsToInsert !== []) {
+            DB::table('grade_levels')->insert($rowsToInsert);
         }
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('grade_levels');
+        if (Schema::hasTable('grade_levels')) {
+            Schema::dropIfExists('grade_levels');
+        }
     }
 };
