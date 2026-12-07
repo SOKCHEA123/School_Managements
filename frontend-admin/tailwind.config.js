@@ -39,6 +39,9 @@ module.exports = {
         konkhmer: ['Konkhmer Sleokchher', 'Kantumruy Pro', 'cursive'],
         taprom: ['Taprom', 'Kantumruy Pro', 'cursive'],
         khmerM1: ['Khmer M1', 'Kantumruy Pro', 'Khmer OS Battambang', 'sans-serif'],
+        
+        // ✅ ហ្វុន Tacteing ថ្មី (បន្ថែមនៅទីនេះ)
+        tacteing: ['Tacteing', 'Khmer OS Battambang', 'sans-serif'],
 
         // ═══════════════════════════════════════════════
         // ✨ ENGLISH FONTS ពេញនិយម (Popular & Beautiful)

@@ -4,7 +4,7 @@ import AdminLayout from '../components/layout/AdminLayout';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import Login from '../pages/auth/login/Login';
 import Register from '../pages/auth/register/Register';
-import Dashboard from '../pages/dashboard/Dashboard';
+import Dashboard from '../pages/dashboard/pages/Dashboard';
 import {
   AllStudents,
   EnrollmentsPage,

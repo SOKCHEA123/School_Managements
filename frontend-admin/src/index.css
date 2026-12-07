@@ -1,3 +1,12 @@
+/* ដាក់ @font-face នៅខាងលើគេ */
+@font-face {
+  font-family: 'Tacteing';
+  src: local('Tacteing'), local('TACTENG');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -18,12 +27,8 @@ html, body, #root {
 }
 
 @keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
 .animate-marquee {

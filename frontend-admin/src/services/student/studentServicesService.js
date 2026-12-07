@@ -30,15 +30,15 @@ export const studentServicesService = {
     return res.data;
   },
   createDiscipline: async (data) => {
-    const res = await API.post('/admin/student-services/discipline', data);
+    const res = await API.post('/admin/student-services/disciplines', data);
     return res.data;
   },
   updateDiscipline: async (id, data) => {
-    const res = await API.put(`/admin/student-services/discipline/${id}`, data);
+    const res = await API.put(`/admin/student-services/disciplines/${id}`, data);
     return res.data;
   },
   deleteDiscipline: async (id) => {
-    const res = await API.delete(`/admin/student-services/discipline/${id}`);
+    const res = await API.delete(`/admin/student-services/disciplines/${id}`);
     return res.data;
   },
   getCertificates: async (params = {}) => {

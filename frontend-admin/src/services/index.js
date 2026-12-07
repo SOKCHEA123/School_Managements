@@ -11,6 +11,7 @@ export * from './dashboard';
 export * from './academic';
 export * from './student';
 export * from './teacher';
+export * from './staff';
 export * from './parent';
 export * from './attendance';
 export * from './timetable';
